@@ -1,0 +1,30 @@
+{
+  "source": "fixture",
+  "number": 101,
+  "title": "[RFQA] Preserve selected products in the shopping cart",
+  "body": "## Application\n\nApplication: saucedemo\n\n## User story\n\nAs a shopper, I want products selected on the Products page to remain visible in my cart so that I can review and revise my selection.\n\n## Acceptance criteria\n\nAC-1. Given the configured standard test account, successful login displays the \"Products\" page.\nAC-2. When \"Sauce Labs Backpack\" and \"Sauce Labs Bike Light\" are added, the cart badge displays 2.\nAC-3. When the cart is opened, \"Sauce Labs Backpack\" and \"Sauce Labs Bike Light\" appear with quantity 1 each.\nAC-4. Negative case: when \"Sauce Labs Backpack\" is removed from the cart, it is absent, \"Sauce Labs Bike Light\" remains, and the cart badge displays 1.",
+  "state": "open",
+  "labels": [
+    "status:ready-for-qa"
+  ],
+  "htmlUrl": "fixture://issues/cart-rfqa",
+  "application": "saucedemo",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "text": "Given the configured standard test account, successful login displays the \"Products\" page."
+    },
+    {
+      "id": "AC-2",
+      "text": "When \"Sauce Labs Backpack\" and \"Sauce Labs Bike Light\" are added, the cart badge displays 2."
+    },
+    {
+      "id": "AC-3",
+      "text": "When the cart is opened, \"Sauce Labs Backpack\" and \"Sauce Labs Bike Light\" appear with quantity 1 each."
+    },
+    {
+      "id": "AC-4",
+      "text": "Negative case: when \"Sauce Labs Backpack\" is removed from the cart, it is absent, \"Sauce Labs Bike Light\" remains, and the cart badge displays 1."
+    }
+  ]
+}

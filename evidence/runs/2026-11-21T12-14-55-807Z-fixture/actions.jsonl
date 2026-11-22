@@ -1,0 +1,2 @@
+{"timestamp":"2026-11-21T12:14:55.811Z","message":"Issue ingestion completed.","details":{"source":"fixture","criterionIds":["AC-1","AC-2","AC-3","AC-4"]}}
+{"timestamp":"2026-11-21T12:14:55.812Z","message":"OPENAI_API_KEY is missing. Ingestion passed, but runtime planning cannot be verified.","details":{}}

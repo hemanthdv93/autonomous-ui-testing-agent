@@ -1,0 +1,19 @@
+{
+  "status": "BLOCKED",
+  "source": "fixture",
+  "issueTitle": "[RFQA] Preserve selected products in the shopping cart",
+  "issueUrl": "fixture://issues/cart-rfqa",
+  "rfqaLabel": "status:ready-for-qa",
+  "primaryModel": "gpt-6-luna",
+  "fallbackModel": "gpt-6.1-terra",
+  "fallbackUsed": false,
+  "fallbackReasons": [],
+  "tokenUsage": [],
+  "estimatedCostUsd": 0,
+  "criteria": [],
+  "blocker": "Dry-run preflight completed after ingestion and RFQA validation; model and browser were intentionally not launched.",
+  "traceEvidence": [],
+  "runId": "2026-11-21T12-14-53-929Z-fixture",
+  "startedAt": "2026-11-21T12:14:53.930Z",
+  "finishedAt": "2026-11-21T12:14:53.935Z"
+}

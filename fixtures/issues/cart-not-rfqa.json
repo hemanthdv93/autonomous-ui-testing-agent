@@ -1,0 +1,10 @@
+{
+  "number": 102,
+  "title": "Cart feature still in development",
+  "state": "open",
+  "labels": [
+    { "name": "status:in-progress" }
+  ],
+  "html_url": "fixture://issues/cart-not-rfqa",
+  "body": "## Application\n\nApplication: saucedemo\n\n## Acceptance criteria\n\nAC-1. The \"Products\" page is displayed after login."
+}

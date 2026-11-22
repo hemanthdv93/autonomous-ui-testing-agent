@@ -1,0 +1,2 @@
+{"timestamp":"2026-11-21T12:14:53.934Z","message":"Issue ingestion completed.","details":{"source":"fixture","criterionIds":["AC-1","AC-2","AC-3","AC-4"]}}
+{"timestamp":"2026-11-21T12:14:53.935Z","message":"Dry-run preflight completed after ingestion and RFQA validation; model and browser were intentionally not launched.","details":{}}

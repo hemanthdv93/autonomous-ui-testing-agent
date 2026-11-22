@@ -1,0 +1,18 @@
+{
+  "source": "fixture",
+  "number": 102,
+  "title": "Cart feature still in development",
+  "body": "## Application\n\nApplication: saucedemo\n\n## Acceptance criteria\n\nAC-1. The \"Products\" page is displayed after login.",
+  "state": "open",
+  "labels": [
+    "status:in-progress"
+  ],
+  "htmlUrl": "fixture://issues/cart-not-rfqa",
+  "application": "saucedemo",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "text": "The \"Products\" page is displayed after login."
+    }
+  ]
+}

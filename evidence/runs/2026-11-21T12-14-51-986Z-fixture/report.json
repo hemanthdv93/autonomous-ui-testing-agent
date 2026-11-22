@@ -1,0 +1,19 @@
+{
+  "status": "SKIPPED_NOT_RFQA",
+  "source": "fixture",
+  "issueTitle": "Cart feature still in development",
+  "issueUrl": "fixture://issues/cart-not-rfqa",
+  "rfqaLabel": "status:ready-for-qa",
+  "primaryModel": "gpt-6-luna",
+  "fallbackModel": "gpt-6.1-terra",
+  "fallbackUsed": false,
+  "fallbackReasons": [],
+  "tokenUsage": [],
+  "estimatedCostUsd": 0,
+  "criteria": [],
+  "blocker": "Issue is not open with the required label \"status:ready-for-qa\"; browser launch was skipped.",
+  "traceEvidence": [],
+  "runId": "2026-11-21T12-14-51-986Z-fixture",
+  "startedAt": "2026-11-21T12:14:51.987Z",
+  "finishedAt": "2026-11-21T12:14:51.992Z"
+}

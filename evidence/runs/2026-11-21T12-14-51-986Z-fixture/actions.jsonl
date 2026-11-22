@@ -1,0 +1,2 @@
+{"timestamp":"2026-11-21T12:14:51.991Z","message":"Issue ingestion completed.","details":{"source":"fixture","criterionIds":["AC-1"]}}
+{"timestamp":"2026-11-21T12:14:51.991Z","message":"Issue is not open with the required label \"status:ready-for-qa\"; browser launch was skipped.","details":{}}

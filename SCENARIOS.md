@@ -1,0 +1,61 @@
+# Test Scenarios
+
+## Application and reset
+
+- Application: SauceDemo
+- Flow: login -> Products -> cart
+- Reset: every run uses a unique in-memory Playwright CLI session and closes it afterward
+- Test data: public demo-account values supplied through local environment variables
+
+The ticket determines product names, quantities, negative behavior, and expected observations. The implementation contains only generic interactions and assertion types.
+
+## RFQA fixture mapping
+
+| Criterion | Scenario | Runtime-generated action intent | Expected observable evidence |
+|---|---|---|---|
+| AC-1 | Authenticate with the configured standard test account | Identify username/password fields semantically, fill through secret handles, activate Login | Products text and/or inventory URL in the final observation; screenshot after login |
+| AC-2 | Add two ticket-named products | Resolve each product's Add to cart control from the current snapshot | Both quoted product expectations preserved in the plan and cart badge text `2` visible |
+| AC-3 | Review the cart | Resolve and open the cart from the current page | Both ticket-named products visible with the expected quantity text |
+| AC-4 | Negative removal case | Resolve the Backpack Remove control in the cart | Backpack absent, Bike Light present, cart badge `1` visible |
+
+## Trigger scenarios
+
+| Scenario | Input | Expected outcome |
+|---|---|---|
+| RFQA fixture | Open issue with `status:ready-for-qa` | Model planning and browser execution may start |
+| Non-RFQA fixture | Open issue with `status:in-progress` | `SKIPPED_NOT_RFQA`; no model or browser launch |
+| Closed issue | Closed issue even if labeled RFQA | `SKIPPED_NOT_RFQA` |
+| Invalid issue | Missing application key or AC IDs | Ingestion error; no model or browser launch |
+
+## Deliberate failure
+
+`cart-deliberate-failure.json` changes AC-3 to require a nonexistent `Sauce Labs Bolt Cutter`. No implementation code changes between the normal and deliberate-failure runs.
+
+Expected result:
+
+- Plan preserves `Sauce Labs Bolt Cutter`.
+- Browser flow reaches the cart.
+- Code cannot find the required visible text.
+- AC-3 and the overall run become `FAIL`.
+- The report includes the expected text, observed absence, last action, and observation/screenshot paths.
+
+## Blocked scenario
+
+`npm.cmd run agent:preflight` intentionally stops after successful RFQA validation. It produces an actionable `BLOCKED` report and proves the system does not claim a pass without model and browser execution.
+
+Natural blocked conditions also include missing API configuration, target network failure, browser failure, invalid repeated model actions, and timeouts.
+
+## Requirement-to-evidence checklist
+
+| Requirement | Evidence |
+|---|---|
+| GitHub/fixture ingestion | `issue.json`, source field, live issue URL when applicable |
+| RFQA validation | `actions.jsonl`, skipped non-RFQA report |
+| Dynamic plan | `plan.json` generated at runtime |
+| Preserved AC IDs | Issue, plan, assertion records, and report use the same IDs |
+| Semantic UI control | Playwright accessibility observations and ref-based action logs |
+| Bounded execution | Configured limits and blocked reports |
+| Pass/fail truth | Per-criterion assertion JSON and final report |
+| Visual evidence | Sequential PNGs and trace artifacts when available |
+| Actionable failures | Expected, observed, last action, reason, and evidence paths |
+| Cost and fallback visibility | Token usage, estimated cost, fallback flag, and fallback reasons in `report.json` |

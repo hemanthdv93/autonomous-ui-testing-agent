@@ -1,0 +1,31 @@
+{
+  "name": "playwright-tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "agent": "tsx src/cli.ts",
+    "agent:fixture": "tsx src/cli.ts --fixture fixtures/issues/cart-rfqa.json",
+    "agent:fixture:fail": "tsx src/cli.ts --fixture fixtures/issues/cart-deliberate-failure.json",
+    "agent:fixture:not-rfqa": "tsx src/cli.ts --fixture fixtures/issues/cart-not-rfqa.json",
+    "agent:preflight": "tsx src/cli.ts --fixture fixtures/issues/cart-rfqa.json --dry-run",
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test --project=chromium",
+    "test:unit": "playwright test tests/unit --project=chromium",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed --project=chromium",
+    "install:browsers": "playwright cli install-browser chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "^26.6.6",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "openai": "^7.62.0",
+    "zod": "^4.6.7"
+  }
+}
