@@ -15,7 +15,7 @@
     "test:unit": "playwright test tests/unit --project=chromium",
     "test:ui": "playwright test --ui",
     "test:headed": "playwright test --headed --project=chromium",
-    "install:browsers": "playwright cli install-browser chromium"
+    "install:browsers": "playwright install chromium && playwright cli install-browser chromium"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

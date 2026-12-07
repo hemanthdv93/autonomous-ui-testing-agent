@@ -1,0 +1,26 @@
+{
+  "source": "fixture",
+  "number": 103,
+  "title": "[RFQA] Cart deliberate failure demonstration",
+  "body": "## Application\n\nApplication: saucedemo\n\n## User story\n\nAs a reviewer, I want to see that an incorrect expected outcome is reported as a product failure rather than a pass.\n\n## Acceptance criteria\n\nAC-1. Given the configured standard test account, successful login displays the \"Products\" page.\nAC-2. When \"Sauce Labs Backpack\" and \"Sauce Labs Bike Light\" are added, the cart badge displays 2.\nAC-3. Deliberate failure: when the cart is opened, \"Sauce Labs Bolt Cutter\" appears with quantity 1.",
+  "state": "open",
+  "labels": [
+    "status:ready-for-qa"
+  ],
+  "htmlUrl": "fixture://issues/cart-deliberate-failure",
+  "application": "saucedemo",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "text": "Given the configured standard test account, successful login displays the \"Products\" page."
+    },
+    {
+      "id": "AC-2",
+      "text": "When \"Sauce Labs Backpack\" and \"Sauce Labs Bike Light\" are added, the cart badge displays 2."
+    },
+    {
+      "id": "AC-3",
+      "text": "Deliberate failure: when the cart is opened, \"Sauce Labs Bolt Cutter\" appears with quantity 1."
+    }
+  ]
+}

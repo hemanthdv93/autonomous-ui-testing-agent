@@ -1,0 +1,22 @@
+{"timestamp":"2026-12-07T10:16:22.634Z","message":"Issue ingestion completed.","details":{"source":"github","criterionIds":["AC-1","AC-2","AC-3","AC-4"]}}
+{"timestamp":"2026-12-07T10:16:32.766Z","message":"Runtime plan generated and traceability validated.","details":{"criterionIds":["AC-1","AC-2","AC-3","AC-4"]}}
+{"timestamp":"2026-12-07T10:16:36.683Z","message":"Opened a fresh isolated Playwright CLI session.","details":{"sessionName":"qa-2026-12-07T10-16-22-625Z-github-1"}}
+{"timestamp":"2026-12-07T10:16:39.854Z","criterionId":"AC-1","message":"Filled \"Fill Username\" from DEMO_USERNAME [redacted].","details":{"targetRef":"e11","configKey":"DEMO_USERNAME","reason":"Enter the configured standard account username into the login form."}}
+{"timestamp":"2026-12-07T10:16:42.047Z","criterionId":"AC-1","message":"Filled \"Fill Password\" from DEMO_PASSWORD [redacted].","details":{"targetRef":"e13","configKey":"DEMO_PASSWORD","reason":"Username is already filled; populate the password for the configured test account before submitting login."}}
+{"timestamp":"2026-12-07T10:16:45.043Z","criterionId":"AC-1","message":"Found \"Click Login\" by accessibility ref and clicked it.","details":{"targetRef":"e15","reason":"Both configured login fields are filled; submit the login form to reach Products."}}
+{"timestamp":"2026-12-07T10:16:46.518Z","criterionId":"AC-1","message":"Model signaled ready_for_assertion.","details":{"summary":"The inventory page is displayed and the visible page heading is Products."}}
+{"timestamp":"2026-12-07T10:16:47.824Z","criterionId":"AC-1","message":"Assertion state settled as PASS.","details":{"samples":2}}
+{"timestamp":"2026-12-07T10:16:47.825Z","criterionId":"AC-1","message":"Deterministic verdict: PASS.","details":{"failedAssertions":[]}}
+{"timestamp":"2026-12-07T10:16:54.828Z","criterionId":"AC-2","message":"Found \"Add Sauce Labs Backpack to cart\" by accessibility ref and clicked it.","details":{"targetRef":"e54","reason":"Add the specified backpack to the shopping cart."}}
+{"timestamp":"2026-12-07T10:16:58.190Z","criterionId":"AC-2","message":"Found \"Add Sauce Labs Bike Light to the cart\" by accessibility ref and clicked it.","details":{"targetRef":"e66","reason":"Bike Light is not yet in the cart; its Add to cart control is visible."}}
+{"timestamp":"2026-12-07T10:16:59.906Z","criterionId":"AC-2","message":"Model signaled ready_for_assertion.","details":{"summary":"Both specified product names are visible on the Products page and the cart control indicates 2 items."}}
+{"timestamp":"2026-12-07T10:17:01.232Z","criterionId":"AC-2","message":"Assertion state settled as PASS.","details":{"samples":2}}
+{"timestamp":"2026-12-07T10:17:01.233Z","criterionId":"AC-2","message":"Deterministic verdict: PASS.","details":{"failedAssertions":[]}}
+{"timestamp":"2026-12-07T10:17:03.719Z","criterionId":"AC-3","message":"Found \"Open cart\" by accessibility ref and clicked it.","details":{"targetRef":"e127","reason":"The cart button shows two items and opens the cart for verification."}}
+{"timestamp":"2026-12-07T10:17:05.148Z","criterionId":"AC-3","message":"Model signaled ready_for_assertion.","details":{"summary":"Cart is open and displays Sauce Labs Backpack and Sauce Labs Bike Light, each with a quantity of 1."}}
+{"timestamp":"2026-12-07T10:17:06.390Z","criterionId":"AC-3","message":"Assertion state settled as PASS.","details":{"samples":2}}
+{"timestamp":"2026-12-07T10:17:06.391Z","criterionId":"AC-3","message":"Deterministic verdict: PASS.","details":{"failedAssertions":[]}}
+{"timestamp":"2026-12-07T10:17:08.877Z","criterionId":"AC-4","message":"Found \"Remove Sauce Labs Backpack from the cart\" by accessibility ref and clicked it.","details":{"targetRef":"e156","reason":"Backpack is present in the cart and the first Remove button corresponds to it."}}
+{"timestamp":"2026-12-07T10:17:10.353Z","criterionId":"AC-4","message":"Model signaled ready_for_assertion.","details":{"summary":"The cart now shows Sauce Labs Bike Light only, with no Sauce Labs Backpack visible, and the cart button indicates 1 item."}}
+{"timestamp":"2026-12-07T10:17:11.555Z","criterionId":"AC-4","message":"Assertion state settled as PASS.","details":{"samples":2}}
+{"timestamp":"2026-12-07T10:17:11.556Z","criterionId":"AC-4","message":"Deterministic verdict: PASS.","details":{"failedAssertions":[]}}

@@ -19,7 +19,7 @@ export const normalizedIssueSchema = z.object({
 
 export const plannedAssertionSchema = z.object({
   id: z.string().min(1),
-  type: z.enum(['text_present', 'text_absent', 'text_count', 'url_path']),
+  type: z.enum(['text_present', 'text_absent', 'text_count', 'accessible_name_prefix', 'url_path']),
   expected: z.string().min(1),
   expectedCount: z.number().int().nonnegative().nullable().optional(),
   description: z.string().min(1),

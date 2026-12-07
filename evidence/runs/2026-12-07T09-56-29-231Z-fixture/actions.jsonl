@@ -1,0 +1,18 @@
+{"timestamp":"2026-12-07T09:56:29.235Z","message":"Issue ingestion completed.","details":{"source":"fixture","criterionIds":["AC-1","AC-2","AC-3"]}}
+{"timestamp":"2026-12-07T09:56:38.876Z","message":"Runtime plan generated and traceability validated.","details":{"criterionIds":["AC-1","AC-2","AC-3"]}}
+{"timestamp":"2026-12-07T09:56:42.910Z","message":"Opened a fresh isolated Playwright CLI session.","details":{"sessionName":"qa-2026-12-07T09-56-29-231Z-fixture"}}
+{"timestamp":"2026-12-07T09:56:45.574Z","criterionId":"AC-1","message":"Filled \"Fill Username\" from DEMO_USERNAME [redacted].","details":{"targetRef":"e11","configKey":"DEMO_USERNAME","reason":"Enter the configured standard account username on the login form."}}
+{"timestamp":"2026-12-07T09:56:47.605Z","criterionId":"AC-1","message":"Filled \"Fill Password\" from DEMO_PASSWORD [redacted].","details":{"targetRef":"e13","configKey":"DEMO_PASSWORD","reason":"The configured username is already filled; provide the standard account password to continue login."}}
+{"timestamp":"2026-12-07T09:56:50.665Z","criterionId":"AC-1","message":"Found \"Click Login\" by accessibility ref and clicked it.","details":{"targetRef":"e15","reason":"Both configured login fields are filled; submit the login form to reach Products."}}
+{"timestamp":"2026-12-07T09:56:52.220Z","criterionId":"AC-1","message":"Model signaled ready_for_assertion.","details":{"summary":"The inventory page is displayed and its Products heading is visible."}}
+{"timestamp":"2026-12-07T09:56:53.572Z","criterionId":"AC-1","message":"Assertion state settled as PASS.","details":{"samples":2}}
+{"timestamp":"2026-12-07T09:56:53.573Z","criterionId":"AC-1","message":"Deterministic verdict: PASS.","details":{"failedAssertions":[]}}
+{"timestamp":"2026-12-07T09:57:01.602Z","criterionId":"AC-2","message":"Found \"Add Sauce Labs Backpack\" by accessibility ref and clicked it.","details":{"targetRef":"e54","reason":"Add the named backpack product to the cart."}}
+{"timestamp":"2026-12-07T09:57:04.327Z","criterionId":"AC-2","message":"Found \"Add Sauce Labs Bike Light to cart\" by accessibility ref and clicked it.","details":{"targetRef":"e66","reason":"The Backpack is already added and the Bike Light still has an Add to cart control."}}
+{"timestamp":"2026-12-07T09:57:05.850Z","criterionId":"AC-2","message":"Model signaled ready_for_assertion.","details":{"summary":"Both named products are visible on the Products page and the cart control displays 2 items."}}
+{"timestamp":"2026-12-07T09:57:07.181Z","criterionId":"AC-2","message":"Assertion state settled as PASS.","details":{"samples":2}}
+{"timestamp":"2026-12-07T09:57:07.181Z","criterionId":"AC-2","message":"Deterministic verdict: PASS.","details":{"failedAssertions":[]}}
+{"timestamp":"2026-12-07T09:57:09.687Z","criterionId":"AC-3","message":"Found \"Open cart\" by accessibility ref and clicked it.","details":{"targetRef":"e127","reason":"Open the cart to inspect its item names and quantities."}}
+{"timestamp":"2026-12-07T09:57:11.637Z","criterionId":"AC-3","message":"Model signaled ready_for_assertion.","details":{"summary":"Cart is open. Current cart shows Sauce Labs Backpack and Sauce Labs Bike Light, each quantity 1; the expected Bolt Cutter is absent, so deterministic assertions can evaluate the deliberate-failure criterion."}}
+{"timestamp":"2026-12-07T09:57:16.563Z","criterionId":"AC-3","message":"Assertion state settled as FAIL.","details":{"samples":7}}
+{"timestamp":"2026-12-07T09:57:16.563Z","criterionId":"AC-3","message":"Deterministic verdict: FAIL.","details":{"failedAssertions":["AC-3-A"]}}

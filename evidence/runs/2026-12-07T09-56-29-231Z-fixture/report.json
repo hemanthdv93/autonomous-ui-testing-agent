@@ -1,0 +1,148 @@
+{
+  "status": "FAIL",
+  "source": "fixture",
+  "issueTitle": "[RFQA] Cart deliberate failure demonstration",
+  "issueUrl": "fixture://issues/cart-deliberate-failure",
+  "rfqaLabel": "status:ready-for-qa",
+  "primaryModel": "gpt-6-luna",
+  "fallbackModel": "gpt-6.1-terra",
+  "fallbackUsed": false,
+  "fallbackReasons": [],
+  "tokenUsage": [
+    {
+      "model": "gpt-6-luna",
+      "purpose": "planning",
+      "inputTokens": 604,
+      "outputTokens": 1567,
+      "estimatedCostUsd": 0.0008439
+    },
+    {
+      "model": "gpt-6-luna",
+      "purpose": "action",
+      "inputTokens": 1032,
+      "outputTokens": 52,
+      "estimatedCostUsd": 0.0001292
+    },
+    {
+      "model": "gpt-6-luna",
+      "purpose": "action",
+      "inputTokens": 1088,
+      "outputTokens": 57,
+      "estimatedCostUsd": 0.0001373
+    },
+    {
+      "model": "gpt-6-luna",
+      "purpose": "action",
+      "inputTokens": 1071,
+      "outputTokens": 48,
+      "estimatedCostUsd": 0.00013110000000000002
+    },
+    {
+      "model": "gpt-6-luna",
+      "purpose": "action",
+      "inputTokens": 2348,
+      "outputTokens": 45,
+      "estimatedCostUsd": 0.0002573
+    },
+    {
+      "model": "gpt-6-luna",
+      "purpose": "action",
+      "inputTokens": 2466,
+      "outputTokens": 44,
+      "estimatedCostUsd": 0.0002686
+    },
+    {
+      "model": "gpt-6-luna",
+      "purpose": "action",
+      "inputTokens": 2487,
+      "outputTokens": 55,
+      "estimatedCostUsd": 0.00027620000000000005
+    },
+    {
+      "model": "gpt-6-luna",
+      "purpose": "action",
+      "inputTokens": 2498,
+      "outputTokens": 51,
+      "estimatedCostUsd": 0.0002753
+    },
+    {
+      "model": "gpt-6-luna",
+      "purpose": "action",
+      "inputTokens": 2416,
+      "outputTokens": 44,
+      "estimatedCostUsd": 0.0002636
+    },
+    {
+      "model": "gpt-6-luna",
+      "purpose": "action",
+      "inputTokens": 1604,
+      "outputTokens": 72,
+      "estimatedCostUsd": 0.0001964
+    }
+  ],
+  "estimatedCostUsd": 0.0027789,
+  "criteria": [
+    {
+      "criterionId": "AC-1",
+      "status": "PASS",
+      "expected": [
+        "Visible accessibility text equals \"Products\""
+      ],
+      "observed": [
+        "Found 1 exact occurrence(s)."
+      ],
+      "lastAction": "finish:ready_for_assertion",
+      "evidence": [
+        "evidence/runs/2026-12-07T09-56-29-231Z-fixture/observations/AC-1-004.yml",
+        "evidence/runs/2026-12-07T09-56-29-231Z-fixture/screenshots/AC-1-004.png"
+      ],
+      "reason": "Every planned observable assertion passed."
+    },
+    {
+      "criterionId": "AC-2",
+      "status": "PASS",
+      "expected": [
+        "Visible accessibility text equals \"Sauce Labs Backpack\"",
+        "Visible accessibility text equals \"Sauce Labs Bike Light\"",
+        "An accessibility name starts with \"Cart, 2\" at a token boundary"
+      ],
+      "observed": [
+        "Found 2 exact occurrence(s).",
+        "Found 2 exact occurrence(s).",
+        "Found 1 matching accessibility name(s)."
+      ],
+      "lastAction": "finish:ready_for_assertion",
+      "evidence": [
+        "evidence/runs/2026-12-07T09-56-29-231Z-fixture/observations/AC-2-007.yml",
+        "evidence/runs/2026-12-07T09-56-29-231Z-fixture/screenshots/AC-2-007.png"
+      ],
+      "reason": "Every planned observable assertion passed."
+    },
+    {
+      "criterionId": "AC-3",
+      "status": "FAIL",
+      "expected": [
+        "Visible accessibility text equals \"Sauce Labs Bolt Cutter\"",
+        "Visible accessibility text equals \"1\""
+      ],
+      "observed": [
+        "Exact text was not present.",
+        "Found 2 exact occurrence(s)."
+      ],
+      "lastAction": "finish:ready_for_assertion",
+      "evidence": [
+        "evidence/runs/2026-12-07T09-56-29-231Z-fixture/observations/AC-3-009.yml",
+        "evidence/runs/2026-12-07T09-56-29-231Z-fixture/screenshots/AC-3-009.png"
+      ],
+      "reason": "At least one planned observable assertion contradicted the acceptance criterion."
+    }
+  ],
+  "traceEvidence": [
+    "evidence/runs/2026-12-07T09-56-29-231Z-fixture/trace/trace.trace",
+    "evidence/runs/2026-12-07T09-56-29-231Z-fixture/trace/trace.network",
+    "evidence/runs/2026-12-07T09-56-29-231Z-fixture/trace/resources"
+  ],
+  "runId": "2026-12-07T09-56-29-231Z-fixture",
+  "startedAt": "2026-12-07T09:56:29.232Z",
+  "finishedAt": "2026-12-07T09:57:17.729Z"
+}

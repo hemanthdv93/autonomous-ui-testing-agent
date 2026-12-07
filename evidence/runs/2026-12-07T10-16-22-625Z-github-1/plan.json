@@ -1,0 +1,138 @@
+{
+  "issueTitle": "[RFQA TEST] Preserve selected products in the shopping cart",
+  "application": "saucedemo",
+  "criteria": [
+    {
+      "criterionId": "AC-1",
+      "criterionText": "Given the configured standard test account, successful login displays the \"Products\" page.",
+      "objective": "Log in using the configured standard test account and verify that the Products page is displayed.",
+      "preconditions": [
+        "The SauceDemo application is available.",
+        "The configured standard test account is available."
+      ],
+      "suggestedSteps": [
+        "Open the SauceDemo login page.",
+        "Log in using the configured standard test account.",
+        "Verify that the Products page is displayed."
+      ],
+      "assertions": [
+        {
+          "id": "AC-1-A1",
+          "type": "text_present",
+          "expected": "Products",
+          "expectedCount": null,
+          "description": "The Products page text is visible after successful login."
+        }
+      ]
+    },
+    {
+      "criterionId": "AC-2",
+      "criterionText": "When \"Sauce Labs Backpack\" and \"Sauce Labs Bike Light\" are added, the cart badge displays 2.",
+      "objective": "Add the specified products and verify their names and the cart badge count.",
+      "preconditions": [
+        "AC-1 passed; the user is logged in and the Products page is displayed."
+      ],
+      "suggestedSteps": [
+        "Add Sauce Labs Backpack to the cart.",
+        "Add Sauce Labs Bike Light to the cart.",
+        "Verify that both product names are visible and the cart badge displays 2."
+      ],
+      "assertions": [
+        {
+          "id": "AC-2-A1",
+          "type": "text_present",
+          "expected": "Sauce Labs Backpack",
+          "expectedCount": null,
+          "description": "Sauce Labs Backpack is visible on the Products page."
+        },
+        {
+          "id": "AC-2-A2",
+          "type": "text_present",
+          "expected": "Sauce Labs Bike Light",
+          "expectedCount": null,
+          "description": "Sauce Labs Bike Light is visible on the Products page."
+        },
+        {
+          "id": "AC-2-A3",
+          "type": "accessible_name_prefix",
+          "expected": "Cart, 2",
+          "expectedCount": null,
+          "description": "The cart control's accessible name begins with Cart, 2."
+        }
+      ]
+    },
+    {
+      "criterionId": "AC-3",
+      "criterionText": "When the cart is opened, \"Sauce Labs Backpack\" and \"Sauce Labs Bike Light\" appear with quantity 1 each.",
+      "objective": "Open the cart and verify both specified products appear, each with quantity 1.",
+      "preconditions": [
+        "AC-2 passed; Sauce Labs Backpack and Sauce Labs Bike Light have been added to the cart."
+      ],
+      "suggestedSteps": [
+        "Open the cart.",
+        "Verify that Sauce Labs Backpack and Sauce Labs Bike Light appear in the cart.",
+        "Verify that the quantity 1 appears once for each named item."
+      ],
+      "assertions": [
+        {
+          "id": "AC-3-A1",
+          "type": "text_present",
+          "expected": "Sauce Labs Backpack",
+          "expectedCount": null,
+          "description": "Sauce Labs Backpack appears in the cart."
+        },
+        {
+          "id": "AC-3-A2",
+          "type": "text_present",
+          "expected": "Sauce Labs Bike Light",
+          "expectedCount": null,
+          "description": "Sauce Labs Bike Light appears in the cart."
+        },
+        {
+          "id": "AC-3-A3",
+          "type": "text_count",
+          "expected": "1",
+          "expectedCount": 2,
+          "description": "The quantity text 1 appears for each of the two named cart items."
+        }
+      ]
+    },
+    {
+      "criterionId": "AC-4",
+      "criterionText": "Negative case: when \"Sauce Labs Backpack\" is removed from the cart, it is absent, \"Sauce Labs Bike Light\" remains, and the cart badge displays 1.",
+      "objective": "Remove Sauce Labs Backpack and verify its absence, the continued presence of Sauce Labs Bike Light, and a cart badge count of 1.",
+      "preconditions": [
+        "AC-3 passed; both products are in the open cart with quantity 1 each."
+      ],
+      "suggestedSteps": [
+        "Remove Sauce Labs Backpack from the cart.",
+        "Verify that Sauce Labs Backpack is absent.",
+        "Verify that Sauce Labs Bike Light remains in the cart.",
+        "Verify that the cart badge displays 1."
+      ],
+      "assertions": [
+        {
+          "id": "AC-4-A1",
+          "type": "text_absent",
+          "expected": "Sauce Labs Backpack",
+          "expectedCount": null,
+          "description": "Sauce Labs Backpack is absent from the cart after removal."
+        },
+        {
+          "id": "AC-4-A2",
+          "type": "text_present",
+          "expected": "Sauce Labs Bike Light",
+          "expectedCount": null,
+          "description": "Sauce Labs Bike Light remains in the cart after Sauce Labs Backpack is removed."
+        },
+        {
+          "id": "AC-4-A3",
+          "type": "accessible_name_prefix",
+          "expected": "Cart, 1",
+          "expectedCount": null,
+          "description": "The cart control's accessible name begins with Cart, 1."
+        }
+      ]
+    }
+  ]
+}

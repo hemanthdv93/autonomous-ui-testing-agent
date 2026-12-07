@@ -41,7 +41,7 @@ const PLAN_SCHEMA = {
               required: ['id', 'type', 'expected', 'expectedCount', 'description'],
               properties: {
                 id: { type: 'string' },
-                type: { type: 'string', enum: ['text_present', 'text_absent', 'text_count', 'url_path'] },
+                type: { type: 'string', enum: ['text_present', 'text_absent', 'text_count', 'accessible_name_prefix', 'url_path'] },
                 expected: { type: 'string' },
                 expectedCount: { type: ['integer', 'null'], minimum: 0 },
                 description: { type: 'string' },
@@ -150,6 +150,48 @@ function literalExpectations(text: string): string[] {
   return [...new Set([...quoted, ...numbers])];
 }
 
+function isExplicitCountExpectation(text: string, literal: string): boolean {
+  const escaped = literal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?:appears?|occurs?|listed|shown)\\s+${escaped}\\s+times|${escaped}\\s+(?:times|occurrences?)`, 'i').test(text);
+}
+
+function assertionCoversLiteral(criterionText: string, assertions: PlannedCriterion['assertions'], literal: string): boolean {
+  const normalized = literal.toLocaleLowerCase();
+  const numeric = Number(literal);
+  if (!Number.isInteger(numeric)) {
+    return assertions.some((assertion) => assertion.expected.toLocaleLowerCase() === normalized);
+  }
+  const numericToken = new RegExp(`(^|\\D)${literal}(\\D|$)`);
+  if (assertions.some((assertion) => numericToken.test(assertion.expected))) return true;
+  return isExplicitCountExpectation(criterionText, literal)
+    && assertions.some((assertion) => assertion.type === 'text_count' && assertion.expectedCount === numeric);
+}
+
+function validateScopedBadgeAssertions(criterionText: string, assertions: PlannedCriterion['assertions']): void {
+  if (!/\bbadge\b/i.test(criterionText)) return;
+  for (const literal of [...criterionText.matchAll(/\b\d+\b/g)].map((match) => match[0])) {
+    const numericToken = new RegExp(`(^|\\D)${literal}(\\D|$)`);
+    const candidates = assertions.filter((assertion) => numericToken.test(assertion.expected));
+    if (!candidates.some((assertion) => assertion.type === 'accessible_name_prefix')) {
+      throw new Error(`Badge expectation "${literal}" must use accessible_name_prefix with its containing control name.`);
+    }
+  }
+}
+
+function validateEachQuantityAssertions(criterionText: string, assertions: PlannedCriterion['assertions']): void {
+  const match = criterionText.match(/\bquantity\s+(\d+)\s+each\b/i);
+  if (!match) return;
+  const expectedQuantity = match[1];
+  const itemCount = [...criterionText.matchAll(/"([^"]+)"/g)].length;
+  if (itemCount < 2) return;
+  const covered = assertions.some((assertion) => assertion.type === 'text_count'
+    && assertion.expected === expectedQuantity
+    && assertion.expectedCount === itemCount);
+  if (!covered) {
+    throw new Error(`Quantity ${expectedQuantity} each must use one text_count assertion with expectedCount ${itemCount}.`);
+  }
+}
+
 export function validatePlanTraceability(issue: NormalizedIssue, plan: TestPlan): void {
   if (plan.issueTitle !== issue.title) throw new Error('Plan changed the issue title.');
   if (plan.application !== issue.application) throw new Error('Plan changed the application key.');
@@ -165,16 +207,13 @@ export function validatePlanTraceability(issue: NormalizedIssue, plan: TestPlan)
     if (planned.criterionText !== source.text) {
       throw new Error(`Plan changed the text of ${source.id}.`);
     }
-    const serialized = JSON.stringify({
-      objective: planned.objective,
-      suggestedSteps: planned.suggestedSteps,
-      assertions: planned.assertions,
-    }).toLocaleLowerCase();
     for (const literal of literalExpectations(source.text)) {
-      if (!serialized.includes(literal.toLocaleLowerCase())) {
-        throw new Error(`Plan for ${source.id} omitted literal expectation "${literal}".`);
+      if (!assertionCoversLiteral(source.text, planned.assertions, literal)) {
+        throw new Error(`Assertions for ${source.id} omitted literal expectation "${literal}".`);
       }
     }
+    validateScopedBadgeAssertions(source.text, planned.assertions);
+    validateEachQuantityAssertions(source.text, planned.assertions);
     for (const assertion of planned.assertions) {
       if (assertionIds.has(assertion.id)) throw new Error(`Duplicate assertion ID: ${assertion.id}`);
       assertionIds.add(assertion.id);

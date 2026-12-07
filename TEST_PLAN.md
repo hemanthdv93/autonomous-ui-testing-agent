@@ -12,7 +12,7 @@ Build a small autonomous functional-testing agent that reads a GitHub issue in R
 4. **Planning:** Ask the primary model for a strict JSON plan. Validate the plan against a local schema and the source ACs.
 5. **Execution:** Open a fresh in-memory Playwright CLI session and repeatedly provide the latest accessibility snapshot to the action model.
 6. **Assertion:** When the model signals readiness, execute the planned generic assertions in code.
-7. **Reporting:** Persist observations, screenshots, action logs, assertion details, trace data, token usage, model fallback data, and the final verdict.
+7. **Reporting:** Persist observations, screenshots, action logs, assertion details, token usage, model fallback data, and the final verdict.
 
 ## Why a hand-written controller
 
@@ -30,7 +30,7 @@ The runtime uses the OpenAI Responses API.
 - Repeated no-progress actions trigger one fallback decision for the current criterion.
 - Model usage and fallback reasons are recorded.
 
-The planner must preserve the issue title, application key, criterion order, criterion IDs, exact criterion text, quoted literals, and numeric expectations. Code rejects a plan that omits or changes them.
+The planner must preserve the issue title, application key, criterion order, criterion IDs, exact criterion text, quoted literals, and numeric expectations. Every quoted or numeric expectation must be represented in the executable assertion list; mentioning it only in an objective or step is insufficient.
 
 ## Prompt strategy
 
@@ -67,7 +67,7 @@ The browser adapter compares every observed URL with the configured origin. Cros
 
 ## Secrets
 
-The model requests `DEMO_USERNAME` or `DEMO_PASSWORD` through `fill_config`; it never receives the value. Exact configured values are removed from all stored text. Screenshots are captured at criterion boundaries, normally after login rather than while credentials are visible.
+The model requests `DEMO_USERNAME` or `DEMO_PASSWORD` through `fill_config`; it never receives the value. Code permits each handle once, only on the configured login path, and only for the matching semantically named Username or Password textbox. Exact configured values are removed from all stored text. Screenshots are captured at criterion boundaries, normally after login rather than while credentials are visible.
 
 The OpenAI and GitHub tokens remain environment variables and are never browser tool options.
 
@@ -75,12 +75,13 @@ The OpenAI and GitHub tokens remain environment variables and are never browser 
 
 Supported assertion types are intentionally generic:
 
-- visible text present;
-- visible text absent;
-- visible text count;
+- exact normalized accessibility text present;
+- exact normalized accessibility text absent;
+- exact normalized accessibility text count;
+- accessibility-name prefix at a token boundary, used to scope values such as cart badges;
 - exact URL path.
 
-Assertions are generated from the ticket but executed by code against the latest observation. The action model cannot directly return `PASS` or `FAIL`.
+Assertions are generated from the ticket but executed by code against live observations. Passing requires consecutive matching observations. A mismatch becomes `FAIL` only after the bounded assertion window and only when it remains stable; a changing result is `BLOCKED`. The action model cannot directly return `PASS` or `FAIL`.
 
 Criterion verdicts:
 
@@ -96,6 +97,7 @@ Defaults, configurable through environment variables:
 
 - 10 action decisions per criterion;
 - 30 action decisions per run;
+- four-second web-first assertion window, sampled every 250 ms;
 - 15-second Playwright command timeout;
 - 45-second model request timeout;
 - four-minute whole-run timeout;
@@ -103,6 +105,8 @@ Defaults, configurable through environment variables:
 - one Terra recovery decision after repeated no-progress behavior.
 
 A repeated action signature against the same URL/snapshot hash is no progress. If the fallback also repeats it, the criterion becomes `BLOCKED`.
+
+The acceptance criteria form one sequential flow. After a `FAIL` or `BLOCKED` criterion, dependent criteria are marked `BLOCKED` rather than producing misleading cascade failures from an invalid prerequisite state.
 
 ## Failure classification
 
@@ -129,11 +133,12 @@ Each run writes:
 - `observations/*.yml`
 - `screenshots/*.png`
 - `AC-*-assertions.json`
-- trace artifacts when available
 - `report.json`
 - `report.md`
 
 Sequential accessibility observations are retained even when screenshot or tracing fails, preventing a missing visual artifact from erasing the observed assertion data.
+
+Playwright traces can be generated locally for debugging, but trace directories are ignored by Git because raw browser traces may retain form-input values. Submitted evidence uses redacted text artifacts and criterion-boundary screenshots instead.
 
 ## Verification strategy
 
@@ -142,7 +147,7 @@ Sequential accessibility observations are retained even when screenshot or traci
 3. Run the valid fixture and retain actual evidence.
 4. Run the deliberate-failure fixture without implementation changes and retain actual evidence.
 5. Run a blocked preflight and retain its actionable report.
-6. Run a public GitHub issue to demonstrate live ingestion.
+6. Run a live GitHub issue to demonstrate authenticated ingestion.
 
 Fixture, live, deliberate-failure, and blocked results are labeled distinctly. Evidence is never fabricated when credentials or network access are absent.
 

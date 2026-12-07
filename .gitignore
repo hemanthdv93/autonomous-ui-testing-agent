@@ -6,3 +6,4 @@ playwright/.cache/
 .env
 .playwright/
 .playwright-cli/
+evidence/runs/**/trace/

@@ -2,7 +2,7 @@
 
 A bounded TypeScript agent that ingests a GitHub issue in a simulated Ready for QA state, creates a runtime test plan with OpenAI, drives a public test application through Playwright CLI accessibility snapshots, and produces evidence-backed `PASS`, `FAIL`, or `BLOCKED` results.
 
-The implementation deliberately separates model judgment from test truth: the model plans and chooses allowlisted browser actions, while code validates every action and computes verdicts from observable assertions.
+The implementation deliberately separates model judgment from test truth: the model plans and chooses allowlisted browser actions, while code validates every action and computes verdicts from exact, stability-checked observable assertions.
 
 ## Architecture at a glance
 
@@ -49,7 +49,7 @@ Edit `.env` and set:
 
 ```dotenv
 OPENAI_API_KEY=your_key
-DEMO_USERNAME=the_public_saucedemo_standard_user
+DEMO_USERNAME=your_public_demo_username
 DEMO_PASSWORD=the_public_saucedemo_password
 ```
 
@@ -65,8 +65,8 @@ npm.cmd test
 Example successful verification output:
 
 ```text
-Running 8 tests using 2 workers
-8 passed
+Running 12 tests using 2 workers
+12 passed
 ```
 
 Run the checked-in RFQA fixture:
@@ -83,11 +83,12 @@ npm.cmd run agent -- --fixture fixtures/issues/cart-rfqa.json --headed
 
 ## Run against an actual GitHub issue
 
-Create a public issue using the structure in `fixtures/issues/cart-rfqa.json` and add the exact label `status:ready-for-qa`. Then run either form:
+Create an issue in a GitHub repository you can access using the structure in `fixtures/issues/cart-rfqa.json`, then add the exact label `status:ready-for-qa`. Run either form:
 
 ```powershell
 npm.cmd run agent -- --issue "OWNER/REPOSITORY#123"
 npm.cmd run agent -- --issue "https://github.com/OWNER/REPOSITORY/issues/123"
+npm.cmd run agent -- --issue "OWNER/REPOSITORY#123" --headed
 ```
 
 The implementation calls GitHub's `GET /repos/{owner}/{repo}/issues/{issue_number}` endpoint. A token is optional for public issues. Set `GITHUB_TOKEN` for private issues or a higher rate limit.
@@ -133,7 +134,7 @@ Blocked preflight without model or browser execution:
 npm.cmd run agent:preflight
 ```
 
-Every run writes a unique directory under `evidence/runs/` containing the normalized issue, plan when available, JSONL action log, observations, sequential screenshots, assertion records, trace artifacts when available, and JSON/Markdown reports.
+Every run writes a unique directory under `evidence/runs/` containing the normalized issue, plan when available, JSONL action log, observations, sequential screenshots, assertion records, and JSON/Markdown reports. Raw Playwright traces may also be generated locally for debugging, but they are ignored by Git because browser traces can preserve form-input values.
 
 Example terminal result:
 
@@ -182,18 +183,8 @@ npm.cmd run agent:preflight
 - The model cannot call shell, JavaScript evaluation, upload, arbitrary navigation, or raw credential tools.
 - Element refs must exist in the latest accessibility snapshot.
 - Credentials use `DEMO_USERNAME` and `DEMO_PASSWORD` handles and are redacted from stored text.
+- Credential handles can be filled only once, on the login route, into the matching Username or Password accessibility field.
 - Browser commands use an argument array with `shell: false`.
 - Iteration, per-command, model-request, and whole-run limits are enforced in code.
 
-See [TEST_PLAN.md](TEST_PLAN.md) for the engineering strategy, [SCENARIOS.md](SCENARIOS.md) for AC coverage and the requirement-to-evidence checklist, and [VERIFICATION.md](VERIFICATION.md) for actual outcomes and remaining live-run blockers.
-
-## Three-minute interview walkthrough
-
-1. **Problem:** A GitHub ticket, not a hardcoded script, defines what the agent tests.
-2. **Boundary:** The RFQA gate runs before the model or browser, so unrelated issues are skipped safely.
-3. **Autonomy:** OpenAI generates the plan and chooses semantic Playwright refs from fresh accessibility snapshots.
-4. **Trust:** Model output is schema-validated and restricted to five tools; credentials and arbitrary navigation are unavailable.
-5. **Truth:** Assertions in code determine `PASS` or `FAIL`; the model can only say that the page is ready for assertion or blocked.
-6. **Evidence:** Every assertion links to a saved observation and screenshot, with action logs and trace data.
-7. **Evaluation:** The unchanged implementation is run against both the valid ticket and an intentionally incorrect expected result.
-8. **Production next steps:** signed webhooks, CI isolation, an evaluation corpus, usage dashboards, and reliability thresholds before model upgrades.
+See [TEST_PLAN.md](TEST_PLAN.md) for the engineering strategy, [SCENARIOS.md](SCENARIOS.md) for AC coverage and the requirement-to-evidence checklist, and [VERIFICATION.md](VERIFICATION.md) for actual verification outcomes.

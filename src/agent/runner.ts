@@ -10,7 +10,8 @@ import { EvidenceWriter, type RunReport } from '../evidence/writer';
 import { isReadyForQa } from '../ingestion/issue-parser';
 import { OpenAIOrchestrator } from '../planning/openai-orchestrator';
 import { PlaywrightCliBrowser, type BrowserObservation } from '../browser/playwright-cli';
-import { evaluateAssertions } from '../verdict/assertions';
+import { assertCredentialFillAllowed, type CredentialConfigKey } from '../browser/credential-policy';
+import { waitForStableAssertions } from '../verdict/stability';
 
 export interface RunOptions {
   dryRun?: boolean;
@@ -125,6 +126,7 @@ async function executeBrowserAction(
   browser: PlaywrightCliBrowser,
   config: AppConfig,
   writer: EvidenceWriter,
+  usedCredentialKeys: Set<CredentialConfigKey>,
 ): Promise<string> {
   switch (action.type) {
     case 'click':
@@ -135,9 +137,11 @@ async function executeBrowserAction(
       });
       return `Clicked ${action.description} (${action.targetRef}).`;
     case 'fill_config': {
+      assertCredentialFillAllowed(action.configKey, action.targetRef, observation, config, usedCredentialKeys);
       const value = action.configKey === 'DEMO_USERNAME' ? config.demoUsername : config.demoPassword;
       if (!value) throw new Error(`${action.configKey} is not configured.`);
       await browser.fill(action.targetRef, value, observation);
+      usedCredentialKeys.add(action.configKey);
       await writer.log(action.criterionId, `Filled "${action.description}" from ${action.configKey} [redacted].`, {
         targetRef: action.targetRef,
         configKey: action.configKey,
@@ -217,7 +221,8 @@ export async function executeRun(
   const deadline = Date.now() + config.runTimeoutMs;
   let traceStarted = false;
   let totalActions = 0;
-  let stopAfterBlocked = false;
+  const usedCredentialKeys = new Set<CredentialConfigKey>();
+  let priorNonPass: { criterionId: string; status: 'FAIL' | 'BLOCKED' } | undefined;
 
   try {
     await browser.open();
@@ -233,8 +238,11 @@ export async function executeRun(
 
     for (let criterionIndex = 0; criterionIndex < plan.criteria.length; criterionIndex += 1) {
       const criterion = plan.criteria[criterionIndex];
-      if (stopAfterBlocked) {
-        criteriaResults.push(blockedResult(criterion, 'Not executed because a prior criterion left the sequential flow in an unknown state.'));
+      if (priorNonPass) {
+        criteriaResults.push(blockedResult(
+          criterion,
+          `Not executed because sequential prerequisite ${priorNonPass.criterionId} ended with ${priorNonPass.status}.`,
+        ));
         continue;
       }
       const history: string[] = [];
@@ -297,17 +305,67 @@ export async function executeRun(
         lastAction = actionSignature(action);
         if (action.type === 'finish_criterion') {
           await writer.log(criterion.criterionId, `Model signaled ${action.outcome}.`, { summary: action.summary });
-          const evidence = await captureCriterionEvidence(writer, browser, config, criterion.criterionId, totalActions, observation);
           if (action.outcome === 'blocked') {
+            const evidence = await captureCriterionEvidence(writer, browser, config, criterion.criterionId, totalActions, observation);
             result = {
               ...blockedResult(criterion, action.summary, lastAction),
               evidence,
             };
             break;
           }
-          const assertions = evaluateAssertions(criterion.assertions, observation.snapshot, observation.currentUrl);
+
+          let stable;
+          try {
+            stable = await waitForStableAssertions(
+              criterion.assertions,
+              observation,
+              () => browser.snapshot(),
+              {
+                timeoutMs: Math.min(config.assertionTimeoutMs, Math.max(0, deadline - Date.now())),
+                pollMs: config.assertionPollMs,
+              },
+            );
+          } catch (error) {
+            const evidence = await captureCriterionEvidence(writer, browser, config, criterion.criterionId, totalActions, observation);
+            result = {
+              ...blockedResult(
+                criterion,
+                `Assertion observation failed: ${error instanceof Error ? error.message : String(error)}`,
+                lastAction,
+              ),
+              evidence,
+            };
+            break;
+          }
+
+          const assertions = stable.assertions;
           await writer.writeJson(`${criterion.criterionId}-assertions.json`, assertions);
-          const passed = assertions.every((assertion) => assertion.passed);
+          const evidence = await captureCriterionEvidence(
+            writer,
+            browser,
+            config,
+            criterion.criterionId,
+            totalActions,
+            stable.observation,
+          );
+          await writer.log(criterion.criterionId, `Assertion state settled as ${stable.state}.`, {
+            samples: stable.sampleCount,
+          });
+
+          if (stable.state === 'UNSTABLE') {
+            result = {
+              criterionId: criterion.criterionId,
+              status: 'BLOCKED',
+              expected: assertions.map((assertion) => assertion.expected),
+              observed: assertions.map((assertion) => assertion.observed),
+              lastAction,
+              evidence,
+              reason: 'The observable assertion state did not remain stable across consecutive observations.',
+            };
+            break;
+          }
+
+          const passed = stable.state === 'PASS';
           result = {
             criterionId: criterion.criterionId,
             status: passed ? 'PASS' : 'FAIL',
@@ -326,7 +384,14 @@ export async function executeRun(
         }
 
         try {
-          const actionSummary = await executeBrowserAction(action, observation, browser, config, writer);
+          const actionSummary = await executeBrowserAction(
+            action,
+            observation,
+            browser,
+            config,
+            writer,
+            usedCredentialKeys,
+          );
           history.push(actionSummary);
         } catch (error) {
           result = blockedResult(criterion, `Browser action failed: ${error instanceof Error ? error.message : String(error)}`, lastAction);
@@ -338,7 +403,9 @@ export async function executeRun(
         result = blockedResult(criterion, `Per-criterion action limit of ${config.maxActionsPerCriterion} was reached.`, lastAction);
       }
       criteriaResults.push(result);
-      if (result.status === 'BLOCKED') stopAfterBlocked = true;
+      if (result.status !== 'PASS') {
+        priorNonPass = { criterionId: result.criterionId, status: result.status };
+      }
     }
   } catch (error) {
     const reason = `Browser launch or controller failure: ${error instanceof Error ? error.message : String(error)}`;

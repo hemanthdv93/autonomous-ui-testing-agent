@@ -1,0 +1,8 @@
+[
+  {
+    "assertionId": "AC-1-A1",
+    "passed": true,
+    "expected": "Visible accessibility text equals \"Products\"",
+    "observed": "Found 1 exact occurrence(s)."
+  }
+]

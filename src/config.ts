@@ -15,6 +15,8 @@ export interface AppConfig {
   headless: boolean;
   maxActionsPerCriterion: number;
   maxActionsPerRun: number;
+  assertionTimeoutMs: number;
+  assertionPollMs: number;
   browserCommandTimeoutMs: number;
   modelRequestTimeoutMs: number;
   runTimeoutMs: number;
@@ -54,6 +56,8 @@ export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     headless: (process.env.HEADLESS ?? 'true').toLowerCase() !== 'false',
     maxActionsPerCriterion: positiveInteger('MAX_ACTIONS_PER_CRITERION', 10),
     maxActionsPerRun: positiveInteger('MAX_ACTIONS_PER_RUN', 30),
+    assertionTimeoutMs: positiveInteger('ASSERTION_TIMEOUT_MS', 4_000),
+    assertionPollMs: positiveInteger('ASSERTION_POLL_MS', 250),
     browserCommandTimeoutMs: positiveInteger('BROWSER_COMMAND_TIMEOUT_MS', 15_000),
     modelRequestTimeoutMs: positiveInteger('MODEL_REQUEST_TIMEOUT_MS', 45_000),
     runTimeoutMs: positiveInteger('RUN_TIMEOUT_MS', 240_000),

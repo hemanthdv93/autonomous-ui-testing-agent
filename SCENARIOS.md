@@ -14,9 +14,9 @@ The ticket determines product names, quantities, negative behavior, and expected
 | Criterion | Scenario | Runtime-generated action intent | Expected observable evidence |
 |---|---|---|---|
 | AC-1 | Authenticate with the configured standard test account | Identify username/password fields semantically, fill through secret handles, activate Login | Products text and/or inventory URL in the final observation; screenshot after login |
-| AC-2 | Add two ticket-named products | Resolve each product's Add to cart control from the current snapshot | Both quoted product expectations preserved in the plan and cart badge text `2` visible |
+| AC-2 | Add two ticket-named products | Resolve each product's Add to cart control from the current snapshot | Both quoted product expectations preserved and the cart control accessibility name begins `Cart, 2` |
 | AC-3 | Review the cart | Resolve and open the cart from the current page | Both ticket-named products visible with the expected quantity text |
-| AC-4 | Negative removal case | Resolve the Backpack Remove control in the cart | Backpack absent, Bike Light present, cart badge `1` visible |
+| AC-4 | Negative removal case | Resolve the Backpack Remove control in the cart | Backpack absent, Bike Light present, and the cart control accessibility name begins `Cart, 1` |
 
 ## Trigger scenarios
 
@@ -37,6 +37,7 @@ Expected result:
 - Browser flow reaches the cart.
 - Code cannot find the required visible text.
 - AC-3 and the overall run become `FAIL`.
+- Dependent AC-4 becomes `BLOCKED` because its sequential prerequisite failed; it is not reported as a second product defect.
 - The report includes the expected text, observed absence, last action, and observation/screenshot paths.
 
 ## Blocked scenario
@@ -56,6 +57,6 @@ Natural blocked conditions also include missing API configuration, target networ
 | Semantic UI control | Playwright accessibility observations and ref-based action logs |
 | Bounded execution | Configured limits and blocked reports |
 | Pass/fail truth | Per-criterion assertion JSON and final report |
-| Visual evidence | Sequential PNGs and trace artifacts when available |
+| Visual evidence | Sequential criterion-boundary PNGs |
 | Actionable failures | Expected, observed, last action, reason, and evidence paths |
 | Cost and fallback visibility | Token usage, estimated cost, fallback flag, and fallback reasons in `report.json` |

@@ -1,0 +1,47 @@
+### Page
+- Page URL: https://www.saucedemo.com/cart.html
+- Page Title: Swag Labs
+- Console: 5 errors, 0 warnings
+### Snapshot
+```yaml
+- generic [ref=e129]:
+  - generic [ref=e130]:
+    - banner [ref=e131]:
+      - generic [ref=e132]:
+        - generic [ref=e133]:
+          - button "Open Menu" [ref=e134] [cursor=pointer]
+          - img "Open Menu" [ref=e135]
+        - generic [ref=e136]: Swag Labs
+        - button "Cart, 1 items" [ref=e178]:
+          - generic [ref=e140]: "1"
+      - generic [ref=e141]: Your Cart
+    - main [ref=e143]:
+      - generic [ref=e144]:
+        - generic [ref=e145]:
+          - generic [ref=e146]: QTY
+          - generic [ref=e147]: Description
+          - generic [ref=e157]:
+            - generic [ref=e158]: "1"
+            - generic [ref=e159]:
+              - button "View details for Sauce Labs Bike Light" [ref=e160] [cursor=pointer]:
+                - generic [ref=e161]: Sauce Labs Bike Light
+              - generic [ref=e162]: A red light isn't the desired state in testing but it sure helps when riding your bike at night. Water-resistant with 3 lighting modes, 1 AAA battery included.
+              - generic [ref=e163]:
+                - generic [ref=e164]: $9.99
+                - button "Remove" [ref=e165] [cursor=pointer]
+        - generic [ref=e166]:
+          - button "Continue Shopping" [ref=e167] [cursor=pointer]
+          - button "Checkout" [ref=e168] [cursor=pointer]
+  - contentinfo [ref=e169]:
+    - list [ref=e170]:
+      - listitem [ref=e171]:
+        - link "X" [ref=e172] [cursor=pointer]:
+          - /url: https://x.com/saucelabs
+      - listitem [ref=e173]:
+        - link "Facebook" [ref=e174] [cursor=pointer]:
+          - /url: https://www.facebook.com/saucelabs
+      - listitem [ref=e175]:
+        - link "LinkedIn" [ref=e176] [cursor=pointer]:
+          - /url: https://www.linkedin.com/company/sauce-labs/
+    - generic [ref=e177]: © 2026 Sauce Labs. All Rights Reserved. Terms of Service | Privacy Policy
+```

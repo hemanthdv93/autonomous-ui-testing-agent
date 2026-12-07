@@ -1,0 +1,184 @@
+{
+  "status": "PASS",
+  "source": "github",
+  "issueTitle": "[RFQA TEST] Preserve selected products in the shopping cart",
+  "issueUrl": "https://github.com/hemanthdv93/autonomous-ui-testing-agent/issues/1",
+  "rfqaLabel": "status:ready-for-qa",
+  "primaryModel": "gpt-6-luna",
+  "fallbackModel": "gpt-6.1-terra",
+  "fallbackUsed": false,
+  "fallbackReasons": [],
+  "tokenUsage": [
+    {
+      "model": "gpt-6-luna",
+      "purpose": "planning",
+      "inputTokens": 666,
+      "outputTokens": 1843,
+      "estimatedCostUsd": 0.0009881
+    },
+    {
+      "model": "gpt-6-luna",
+      "purpose": "action",
+      "inputTokens": 1051,
+      "outputTokens": 52,
+      "estimatedCostUsd": 0.00013110000000000002
+    },
+    {
+      "model": "gpt-6-luna",
+      "purpose": "action",
+      "inputTokens": 1072,
+      "outputTokens": 58,
+      "estimatedCostUsd": 0.00013619999999999998
+    },
+    {
+      "model": "gpt-6-luna",
+      "purpose": "action",
+      "inputTokens": 1090,
+      "outputTokens": 48,
+      "estimatedCostUsd": 0.000133
+    },
+    {
+      "model": "gpt-6-luna",
+      "purpose": "action",
+      "inputTokens": 2367,
+      "outputTokens": 46,
+      "estimatedCostUsd": 0.0002597
+    },
+    {
+      "model": "gpt-6-luna",
+      "purpose": "action",
+      "inputTokens": 2470,
+      "outputTokens": 46,
+      "estimatedCostUsd": 0.00027
+    },
+    {
+      "model": "gpt-6-luna",
+      "purpose": "action",
+      "inputTokens": 2493,
+      "outputTokens": 56,
+      "estimatedCostUsd": 0.0002773
+    },
+    {
+      "model": "gpt-6-luna",
+      "purpose": "action",
+      "inputTokens": 2505,
+      "outputTokens": 52,
+      "estimatedCostUsd": 0.0002765
+    },
+    {
+      "model": "gpt-6-luna",
+      "purpose": "action",
+      "inputTokens": 2481,
+      "outputTokens": 46,
+      "estimatedCostUsd": 0.00027110000000000003
+    },
+    {
+      "model": "gpt-6-luna",
+      "purpose": "action",
+      "inputTokens": 1669,
+      "outputTokens": 55,
+      "estimatedCostUsd": 0.0001944
+    },
+    {
+      "model": "gpt-6-luna",
+      "purpose": "action",
+      "inputTokens": 1697,
+      "outputTokens": 54,
+      "estimatedCostUsd": 0.0001967
+    },
+    {
+      "model": "gpt-6-luna",
+      "purpose": "action",
+      "inputTokens": 1577,
+      "outputTokens": 59,
+      "estimatedCostUsd": 0.00018720000000000002
+    }
+  ],
+  "estimatedCostUsd": 0.0033213,
+  "criteria": [
+    {
+      "criterionId": "AC-1",
+      "status": "PASS",
+      "expected": [
+        "Visible accessibility text equals \"Products\""
+      ],
+      "observed": [
+        "Found 1 exact occurrence(s)."
+      ],
+      "lastAction": "finish:ready_for_assertion",
+      "evidence": [
+        "evidence/runs/2026-12-07T10-16-22-625Z-github-1/observations/AC-1-004.yml",
+        "evidence/runs/2026-12-07T10-16-22-625Z-github-1/screenshots/AC-1-004.png"
+      ],
+      "reason": "Every planned observable assertion passed."
+    },
+    {
+      "criterionId": "AC-2",
+      "status": "PASS",
+      "expected": [
+        "Visible accessibility text equals \"Sauce Labs Backpack\"",
+        "Visible accessibility text equals \"Sauce Labs Bike Light\"",
+        "An accessibility name starts with \"Cart, 2\" at a token boundary"
+      ],
+      "observed": [
+        "Found 2 exact occurrence(s).",
+        "Found 2 exact occurrence(s).",
+        "Found 1 matching accessibility name(s)."
+      ],
+      "lastAction": "finish:ready_for_assertion",
+      "evidence": [
+        "evidence/runs/2026-12-07T10-16-22-625Z-github-1/observations/AC-2-007.yml",
+        "evidence/runs/2026-12-07T10-16-22-625Z-github-1/screenshots/AC-2-007.png"
+      ],
+      "reason": "Every planned observable assertion passed."
+    },
+    {
+      "criterionId": "AC-3",
+      "status": "PASS",
+      "expected": [
+        "Visible accessibility text equals \"Sauce Labs Backpack\"",
+        "Visible accessibility text equals \"Sauce Labs Bike Light\"",
+        "\"1\" appears 2 time(s)"
+      ],
+      "observed": [
+        "Found 1 exact occurrence(s).",
+        "Found 1 exact occurrence(s).",
+        "Found 2 exact occurrence(s)."
+      ],
+      "lastAction": "finish:ready_for_assertion",
+      "evidence": [
+        "evidence/runs/2026-12-07T10-16-22-625Z-github-1/observations/AC-3-009.yml",
+        "evidence/runs/2026-12-07T10-16-22-625Z-github-1/screenshots/AC-3-009.png"
+      ],
+      "reason": "Every planned observable assertion passed."
+    },
+    {
+      "criterionId": "AC-4",
+      "status": "PASS",
+      "expected": [
+        "Visible accessibility text does not equal \"Sauce Labs Backpack\"",
+        "Visible accessibility text equals \"Sauce Labs Bike Light\"",
+        "An accessibility name starts with \"Cart, 1\" at a token boundary"
+      ],
+      "observed": [
+        "Exact text was absent.",
+        "Found 1 exact occurrence(s).",
+        "Found 1 matching accessibility name(s)."
+      ],
+      "lastAction": "finish:ready_for_assertion",
+      "evidence": [
+        "evidence/runs/2026-12-07T10-16-22-625Z-github-1/observations/AC-4-011.yml",
+        "evidence/runs/2026-12-07T10-16-22-625Z-github-1/screenshots/AC-4-011.png"
+      ],
+      "reason": "Every planned observable assertion passed."
+    }
+  ],
+  "traceEvidence": [
+    "evidence/runs/2026-12-07T10-16-22-625Z-github-1/trace/trace.trace",
+    "evidence/runs/2026-12-07T10-16-22-625Z-github-1/trace/trace.network",
+    "evidence/runs/2026-12-07T10-16-22-625Z-github-1/trace/resources"
+  ],
+  "runId": "2026-12-07T10-16-22-625Z-github-1",
+  "startedAt": "2026-12-07T10:16:22.626Z",
+  "finishedAt": "2026-12-07T10:17:12.793Z"
+}

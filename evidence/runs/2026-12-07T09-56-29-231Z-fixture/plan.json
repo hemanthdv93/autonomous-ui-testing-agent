@@ -1,0 +1,94 @@
+{
+  "issueTitle": "[RFQA] Cart deliberate failure demonstration",
+  "application": "saucedemo",
+  "criteria": [
+    {
+      "criterionId": "AC-1",
+      "criterionText": "Given the configured standard test account, successful login displays the \"Products\" page.",
+      "objective": "Log in using the configured standard test account and verify the Products page is displayed.",
+      "preconditions": [
+        "The configured standard test account is available."
+      ],
+      "suggestedSteps": [
+        "Open the SauceDemo login page.",
+        "Log in using the configured standard test account.",
+        "Verify the Products page is displayed."
+      ],
+      "assertions": [
+        {
+          "id": "AC-1-A",
+          "type": "text_present",
+          "expected": "Products",
+          "expectedCount": null,
+          "description": "The Products page heading is visible."
+        }
+      ]
+    },
+    {
+      "criterionId": "AC-2",
+      "criterionText": "When \"Sauce Labs Backpack\" and \"Sauce Labs Bike Light\" are added, the cart badge displays 2.",
+      "objective": "Add both named products and verify they are present and the cart badge displays 2.",
+      "preconditions": [
+        "AC-1 has passed; the Products page is displayed."
+      ],
+      "suggestedSteps": [
+        "Add Sauce Labs Backpack to the cart.",
+        "Add Sauce Labs Bike Light to the cart.",
+        "Verify both product names are visible on the Products page.",
+        "Verify the cart badge displays 2."
+      ],
+      "assertions": [
+        {
+          "id": "AC-2-A",
+          "type": "text_present",
+          "expected": "Sauce Labs Backpack",
+          "expectedCount": null,
+          "description": "Sauce Labs Backpack is visible after being added."
+        },
+        {
+          "id": "AC-2-B",
+          "type": "text_present",
+          "expected": "Sauce Labs Bike Light",
+          "expectedCount": null,
+          "description": "Sauce Labs Bike Light is visible after being added."
+        },
+        {
+          "id": "AC-2-C",
+          "type": "accessible_name_prefix",
+          "expected": "Cart, 2",
+          "expectedCount": null,
+          "description": "The cart control's accessible name indicates a badge count of 2."
+        }
+      ]
+    },
+    {
+      "criterionId": "AC-3",
+      "criterionText": "Deliberate failure: when the cart is opened, \"Sauce Labs Bolt Cutter\" appears with quantity 1.",
+      "objective": "Open the cart and verify the stated deliberate-failure behavior: Sauce Labs Bolt Cutter appears with quantity 1.",
+      "preconditions": [
+        "AC-2 has passed; both specified products have been added and the cart badge displays 2."
+      ],
+      "suggestedSteps": [
+        "Open the cart.",
+        "Verify Sauce Labs Bolt Cutter appears in the cart.",
+        "Verify the Sauce Labs Bolt Cutter cart item shows quantity 1."
+      ],
+      "assertions": [
+        {
+          "id": "AC-3-A",
+          "type": "text_present",
+          "expected": "Sauce Labs Bolt Cutter",
+          "expectedCount": null,
+          "description": "Sauce Labs Bolt Cutter is visible in the cart."
+        },
+        {
+          "id": "AC-3-B",
+          "type": "text_present",
+          "expected": "1",
+          "expectedCount": null,
+          "description": "The Sauce Labs Bolt Cutter cart item shows quantity 1."
+        }
+      ]
+    }
+  ]
+}

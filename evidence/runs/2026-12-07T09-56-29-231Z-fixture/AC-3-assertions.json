@@ -1,0 +1,14 @@
+[
+  {
+    "assertionId": "AC-3-A",
+    "passed": false,
+    "expected": "Visible accessibility text equals \"Sauce Labs Bolt Cutter\"",
+    "observed": "Exact text was not present."
+  },
+  {
+    "assertionId": "AC-3-B",
+    "passed": true,
+    "expected": "Visible accessibility text equals \"1\"",
+    "observed": "Found 2 exact occurrence(s)."
+  }
+]

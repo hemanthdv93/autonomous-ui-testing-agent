@@ -4,7 +4,10 @@ import { agentActionSchema, type NormalizedIssue, type TestPlan } from '../../sr
 import { parseGitHubReference } from '../../src/ingestion/github';
 import { isReadyForQa, loadFixture, parseCriteria } from '../../src/ingestion/issue-parser';
 import { validatePlanTraceability } from '../../src/planning/openai-orchestrator';
-import { evaluateAssertions } from '../../src/verdict/assertions';
+import { evaluateAssertions, observableTexts } from '../../src/verdict/assertions';
+import { waitForStableAssertions } from '../../src/verdict/stability';
+import { assertCredentialFillAllowed } from '../../src/browser/credential-policy';
+import { loadConfig } from '../../src/config';
 
 test('RFQA fixture preserves acceptance-criterion IDs', async () => {
   const issue = await loadFixture(resolve('fixtures/issues/cart-rfqa.json'));
@@ -53,6 +56,109 @@ test('deterministic assertion engine distinguishes present, absent, count, and U
   expect(results.every((result) => result.passed)).toBe(true);
 });
 
+test('text assertions use exact accessibility values instead of snapshot substrings', () => {
+  const snapshot = [
+    '- generic [ref=e1]: Products',
+    '- text: $29.99',
+    '- button "Add to cart" [ref=e2]',
+    '- generic: 2',
+    '- link "Sauce Labs Backpack" [ref=e3]',
+  ].join('\n');
+  expect(observableTexts(snapshot)).toEqual([
+    'Products',
+    '$29.99',
+    'Add to cart',
+    '2',
+    'Sauce Labs Backpack',
+  ]);
+  const results = evaluateAssertions([
+    { id: 'exact', type: 'text_present', expected: '2', description: 'badge' },
+    { id: 'substring', type: 'text_present', expected: '29', description: 'must not match price substring' },
+    { id: 'ref', type: 'text_present', expected: 'e2', description: 'must not match a ref' },
+    { id: 'badge-prefix', type: 'accessible_name_prefix', expected: 'Cart, 2', description: 'scoped badge' },
+  ], snapshot, 'https://www.saucedemo.com/inventory.html');
+  expect(results.map((result) => result.passed)).toEqual([true, false, false, false]);
+
+  const badgeResults = evaluateAssertions([
+    { id: 'one', type: 'accessible_name_prefix', expected: 'Cart, 1', description: 'one item' },
+    { id: 'ten', type: 'accessible_name_prefix', expected: 'Cart, 10', description: 'ten items' },
+  ], '- button "Cart, 1 items" [ref=e4]', 'https://www.saucedemo.com/cart.html');
+  expect(badgeResults.map((result) => result.passed)).toEqual([true, false]);
+});
+
+test('assertions require stable consecutive observations', async () => {
+  const assertion = [{ id: 'a1', type: 'text_present' as const, expected: 'Ready', description: 'ready state' }];
+  let clock = 0;
+  const observations = [
+    { snapshot: 'text Loading', currentUrl: 'https://example.test/' },
+    { snapshot: 'text Ready', currentUrl: 'https://example.test/' },
+    { snapshot: 'text Ready', currentUrl: 'https://example.test/' },
+  ];
+  let index = 1;
+  const outcome = await waitForStableAssertions(
+    assertion,
+    observations[0],
+    async () => observations[Math.min(index++, observations.length - 1)],
+    {
+      timeoutMs: 10,
+      pollMs: 1,
+      now: () => clock,
+      sleep: async (ms) => { clock += ms; },
+    },
+  );
+  expect(outcome.state).toBe('PASS');
+  expect(outcome.sampleCount).toBe(3);
+});
+
+test('a stable mismatch becomes fail only after the assertion window', async () => {
+  const assertion = [{ id: 'a1', type: 'text_present' as const, expected: 'Ready', description: 'ready state' }];
+  let clock = 0;
+  const observation = { snapshot: 'text Loading', currentUrl: 'https://example.test/' };
+  const outcome = await waitForStableAssertions(
+    assertion,
+    observation,
+    async () => observation,
+    {
+      timeoutMs: 3,
+      pollMs: 1,
+      now: () => clock,
+      sleep: async (ms) => { clock += ms; },
+    },
+  );
+  expect(outcome.state).toBe('FAIL');
+  expect(clock).toBeGreaterThanOrEqual(3);
+});
+
+test('credential handles are scoped to their named login fields and one use', () => {
+  const config = loadConfig({
+    demoBaseUrl: 'https://www.saucedemo.com/',
+    demoUsername: 'configured-user',
+    demoPassword: 'configured-password',
+  });
+  const observation = {
+    currentUrl: 'https://www.saucedemo.com/',
+    snapshot: '- textbox "Username" [ref=e2]\n- textbox "Password" [ref=e3]',
+    refs: new Set(['e2', 'e3']),
+    hash: 'observation-hash',
+  };
+  expect(() => assertCredentialFillAllowed('DEMO_USERNAME', 'e2', observation, config, new Set())).not.toThrow();
+  expect(() => assertCredentialFillAllowed('DEMO_PASSWORD', 'e2', observation, config, new Set())).toThrow(/Password textbox/);
+  expect(() => assertCredentialFillAllowed(
+    'DEMO_USERNAME',
+    'e2',
+    { ...observation, currentUrl: 'https://www.saucedemo.com/inventory.html' },
+    config,
+    new Set(),
+  )).toThrow(/login page/);
+  expect(() => assertCredentialFillAllowed(
+    'DEMO_USERNAME',
+    'e2',
+    observation,
+    config,
+    new Set(['DEMO_USERNAME'] as const),
+  )).toThrow(/already been filled/);
+});
+
 test('plan validation rejects weakened literal expectations', () => {
   const issue: NormalizedIssue = {
     source: 'fixture',
@@ -74,11 +180,52 @@ test('plan validation rejects weakened literal expectations', () => {
       suggestedSteps: ['Observe the page.'],
       assertions: [
         { id: 'AC-1-A1', type: 'text_present', expected: 'Products', expectedCount: null, description: 'Products visible' },
-        { id: 'AC-1-A2', type: 'text_present', expected: '2', expectedCount: null, description: 'badge 2 visible' },
+        { id: 'AC-1-A2', type: 'accessible_name_prefix', expected: 'Cart, 2', expectedCount: null, description: 'badge 2 visible' },
       ],
     }],
   };
   expect(() => validatePlanTraceability(issue, valid)).not.toThrow();
+  const mentionedOnlyOutsideAssertions = structuredClone(valid);
+  mentionedOnlyOutsideAssertions.criteria[0].assertions = [
+    { id: 'AC-1-A1', type: 'text_present', expected: 'Products', expectedCount: null, description: 'Products visible with badge 2' },
+  ];
+  mentionedOnlyOutsideAssertions.criteria[0].objective = 'Display Products with badge 2.';
+  mentionedOnlyOutsideAssertions.criteria[0].suggestedSteps = ['Observe badge 2.'];
+  expect(() => validatePlanTraceability(issue, mentionedOnlyOutsideAssertions)).toThrow(/Assertions.*"2"/);
+  const unscopedBadge = structuredClone(valid);
+  unscopedBadge.criteria[0].assertions[1].type = 'text_present';
+  unscopedBadge.criteria[0].assertions[1].expected = '2';
+  expect(() => validatePlanTraceability(issue, unscopedBadge)).toThrow(/accessible_name_prefix/);
+
+  const quantityIssue: NormalizedIssue = {
+    ...issue,
+    body: 'Application: saucedemo\nAC-1. "A" and "B" appear with quantity 1 each.',
+    criteria: [{ id: 'AC-1', text: '"A" and "B" appear with quantity 1 each.' }],
+  };
+  const quantityPlan: TestPlan = {
+    issueTitle: 'Ticket',
+    application: 'saucedemo',
+    criteria: [{
+      criterionId: 'AC-1',
+      criterionText: '"A" and "B" appear with quantity 1 each.',
+      objective: 'Verify quantities.',
+      preconditions: [],
+      suggestedSteps: ['Observe both items.'],
+      assertions: [
+        { id: 'q1', type: 'text_present', expected: 'A', description: 'A visible' },
+        { id: 'q2', type: 'text_present', expected: 'B', description: 'B visible' },
+        { id: 'q3', type: 'text_present', expected: '1', description: 'first quantity' },
+        { id: 'q4', type: 'text_present', expected: '1', description: 'second quantity' },
+      ],
+    }],
+  };
+  expect(() => validatePlanTraceability(quantityIssue, quantityPlan)).toThrow(/text_count/);
+  quantityPlan.criteria[0].assertions = [
+    { id: 'q1', type: 'text_present', expected: 'A', description: 'A visible' },
+    { id: 'q2', type: 'text_present', expected: 'B', description: 'B visible' },
+    { id: 'q3', type: 'text_count', expected: '1', expectedCount: 2, description: 'both quantities' },
+  ];
+  expect(() => validatePlanTraceability(quantityIssue, quantityPlan)).not.toThrow();
   const weakened = structuredClone(valid);
   weakened.criteria[0].assertions = [
     { id: 'AC-1-A1', type: 'text_present', expected: 'Products', expectedCount: null, description: 'Products visible' },

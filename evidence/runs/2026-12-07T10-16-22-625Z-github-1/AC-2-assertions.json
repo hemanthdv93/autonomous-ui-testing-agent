@@ -1,0 +1,20 @@
+[
+  {
+    "assertionId": "AC-2-A1",
+    "passed": true,
+    "expected": "Visible accessibility text equals \"Sauce Labs Backpack\"",
+    "observed": "Found 2 exact occurrence(s)."
+  },
+  {
+    "assertionId": "AC-2-A2",
+    "passed": true,
+    "expected": "Visible accessibility text equals \"Sauce Labs Bike Light\"",
+    "observed": "Found 2 exact occurrence(s)."
+  },
+  {
+    "assertionId": "AC-2-A3",
+    "passed": true,
+    "expected": "An accessibility name starts with \"Cart, 2\" at a token boundary",
+    "observed": "Found 1 matching accessibility name(s)."
+  }
+]

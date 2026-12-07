@@ -1,0 +1,20 @@
+[
+  {
+    "assertionId": "AC-3-A1",
+    "passed": true,
+    "expected": "Visible accessibility text equals \"Sauce Labs Backpack\"",
+    "observed": "Found 1 exact occurrence(s)."
+  },
+  {
+    "assertionId": "AC-3-A2",
+    "passed": true,
+    "expected": "Visible accessibility text equals \"Sauce Labs Bike Light\"",
+    "observed": "Found 1 exact occurrence(s)."
+  },
+  {
+    "assertionId": "AC-3-A3",
+    "passed": true,
+    "expected": "\"1\" appears 2 time(s)",
+    "observed": "Found 2 exact occurrence(s)."
+  }
+]
