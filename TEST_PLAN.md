@@ -73,13 +73,16 @@ The OpenAI and GitHub tokens remain environment variables and are never browser 
 
 ## Assertions and verdicts
 
-Supported assertion types are intentionally generic:
+Supported assertion types include the following:
 
 - exact normalized accessibility text present;
 - exact normalized accessibility text absent;
 - exact normalized accessibility text count;
 - accessibility-name prefix at a token boundary, used to scope values such as cart badges;
+- `cart_row_quantity`, which finds a SauceDemo cart row by `productName` and checks that row's quantity against `expected`;
 - exact URL path.
+
+For a criterion such as “quantity 1 each,” the planner must produce a separate quantity check for each named product. The regression test gives the bike light quantity 2 and places a second `1` elsewhere on the page. The row check reports the bike light's actual quantity and fails.
 
 Assertions are generated from the ticket but executed by code against live observations. Passing requires consecutive matching observations. A mismatch becomes `FAIL` only after the bounded assertion window and only when it remains stable; a changing result is `BLOCKED`. The action model cannot directly return `PASS` or `FAIL`.
 

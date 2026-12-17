@@ -15,7 +15,7 @@ The ticket determines product names, quantities, negative behavior, and expected
 |---|---|---|---|
 | AC-1 | Authenticate with the configured standard test account | Identify username/password fields semantically, fill through secret handles, activate Login | Products text and/or inventory URL in the final observation; screenshot after login |
 | AC-2 | Add two ticket-named products | Resolve each product's Add to cart control from the current snapshot | Both quoted product expectations preserved and the cart control accessibility name begins `Cart, 2` |
-| AC-3 | Review the cart | Resolve and open the cart from the current page | Both ticket-named products visible with the expected quantity text |
+| AC-3 | Review the cart | Resolve and open the cart from the current page | Each named product has its own cart row with the expected quantity |
 | AC-4 | Negative removal case | Resolve the Backpack Remove control in the cart | Backpack absent, Bike Light present, and the cart control accessibility name begins `Cart, 1` |
 
 ## Trigger scenarios
@@ -35,7 +35,7 @@ Expected result:
 
 - Plan preserves `Sauce Labs Bolt Cutter`.
 - Browser flow reaches the cart.
-- Code cannot find the required visible text.
+- The row-scoped quantity check cannot find a cart row for the Bolt Cutter.
 - AC-3 and the overall run become `FAIL`.
 - Dependent AC-4 becomes `BLOCKED` because its sequential prerequisite failed; it is not reported as a second product defect.
 - The report includes the expected text, observed absence, last action, and observation/screenshot paths.
