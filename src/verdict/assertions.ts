@@ -78,11 +78,60 @@ function occurrences(snapshot: string, expected: string): number {
     .length;
 }
 
+interface SnapshotNode {
+  indentation: number;
+  text: string | undefined;
+  children: SnapshotNode[];
+}
+
+function containsText(node: SnapshotNode, expected: string): boolean {
+  return node.text?.toLocaleLowerCase() === expected
+    || node.children.some((child) => containsText(child, expected));
+}
+
+function cartQuantityResult(assertion: PlannedAssertion, snapshot: string): AssertionResult {
+  const nodes: SnapshotNode[] = [];
+  const ancestors: SnapshotNode[] = [];
+  for (const line of snapshot.split(/\r?\n/)) {
+    const match = line.match(/^( *)- /);
+    if (!match) continue;
+    const indentation = match[1].length;
+    while (ancestors.length && ancestors[ancestors.length - 1].indentation >= indentation) {
+      ancestors.pop();
+    }
+    const node: SnapshotNode = { indentation, text: observableTexts(line)[0], children: [] };
+    ancestors[ancestors.length - 1]?.children.push(node);
+    ancestors.push(node);
+    nodes.push(node);
+  }
+
+  // SauceDemo groups cart rows with the QTY and Description headings. Each
+  // row has a quantity followed by a separate product description subtree.
+  const productName = normalizeText(assertion.productName ?? '').toLocaleLowerCase();
+  const cart = nodes.find((node) => node.children[0]?.text === 'QTY' && node.children[1]?.text === 'Description');
+  const rows = cart?.children.slice(2).filter((row) => containsText(row, productName)) ?? [];
+  const quantity = rows.length === 1 ? rows[0].children[0]?.text : undefined;
+  let observed = 'No matching cart row was present.';
+  if (rows.length > 1) observed = `Found ${rows.length} matching cart rows.`;
+  if (rows.length === 1) {
+    observed = quantity && /^\d+$/.test(quantity)
+      ? `Cart row quantity was "${quantity}".`
+      : 'The matching cart row had no readable quantity.';
+  }
+  return {
+    assertionId: assertion.id,
+    passed: quantity === assertion.expected,
+    expected: `Cart row for "${assertion.productName}" has quantity "${assertion.expected}"`,
+    observed,
+  };
+}
+
 export function evaluateAssertion(
   assertion: PlannedAssertion,
   snapshot: string,
   currentUrl: string,
 ): AssertionResult {
+  if (assertion.type === 'cart_row_quantity') return cartQuantityResult(assertion, snapshot);
   const count = occurrences(snapshot, assertion.expected);
   switch (assertion.type) {
     case 'text_present':

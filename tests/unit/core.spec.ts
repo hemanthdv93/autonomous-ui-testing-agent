@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { resolve } from 'node:path';
-import { agentActionSchema, type NormalizedIssue, type TestPlan } from '../../src/domain/schemas';
+import { agentActionSchema, plannedAssertionSchema, type NormalizedIssue, type PlannedAssertion, type TestPlan } from '../../src/domain/schemas';
 import { parseGitHubReference } from '../../src/ingestion/github';
 import { isReadyForQa, loadFixture, parseCriteria } from '../../src/ingestion/issue-parser';
 import { validatePlanTraceability } from '../../src/planning/openai-orchestrator';
@@ -84,6 +84,52 @@ test('text assertions use exact accessibility values instead of snapshot substri
     { id: 'ten', type: 'accessible_name_prefix', expected: 'Cart, 10', description: 'ten items' },
   ], '- button "Cart, 1 items" [ref=e4]', 'https://www.saucedemo.com/cart.html');
   expect(badgeResults.map((result) => result.passed)).toEqual([true, false]);
+});
+
+test('cart quantities match the named rows even when unrelated text preserves the global count', () => {
+  const snapshot = [
+    '- main:',
+    '  - generic:',
+    '    - generic: QTY',
+    '    - generic: Description',
+    '    - generic:',
+    '      - generic: "1"',
+    '      - generic:',
+    '        - button "View details for Sauce Labs Backpack":',
+    '          - generic: Sauce Labs Backpack',
+    '    - generic:',
+    '      - generic: "2"',
+    '      - generic:',
+    '        - button "View details for Sauce Labs Bike Light":',
+    '          - generic: Sauce Labs Bike Light',
+    '  - generic: "1"',
+  ].join('\n');
+  const cartUrl = 'https://www.saucedemo.com/cart.html';
+  const quantities: PlannedAssertion[] = ['Sauce Labs Backpack', 'Sauce Labs Bike Light'].map((productName) => ({
+    id: productName,
+    type: 'cart_row_quantity',
+    productName,
+    expected: '1',
+    description: 'Verify the quantity in the named product row.',
+  }));
+
+  const originalChecks: PlannedAssertion[] = [
+    ...quantities.map((assertion): PlannedAssertion => ({
+      id: assertion.id,
+      type: 'text_present',
+      expected: assertion.productName!,
+      description: 'Verify product presence.',
+    })),
+    { id: 'count', type: 'text_count', expected: '1', expectedCount: 2, description: 'Count quantities on the page.' },
+  ];
+  expect(evaluateAssertions(originalChecks, snapshot, cartUrl).every((result) => result.passed)).toBe(true);
+  const results = evaluateAssertions(quantities, snapshot, cartUrl);
+  expect(results.map((result) => result.passed)).toEqual([true, false]);
+  expect(results[1].observed).toBe('Cart row quantity was "2".');
+
+  const correctSnapshot = snapshot.replace('      - generic: "2"', '      - generic: "1"');
+  expect(evaluateAssertions(quantities, correctSnapshot, cartUrl).every((result) => result.passed)).toBe(true);
+  expect(plannedAssertionSchema.safeParse({ ...quantities[0], productName: null }).success).toBe(false);
 });
 
 test('assertions require stable consecutive observations', async () => {
@@ -219,11 +265,16 @@ test('plan validation rejects weakened literal expectations', () => {
       ],
     }],
   };
-  expect(() => validatePlanTraceability(quantityIssue, quantityPlan)).toThrow(/text_count/);
+  expect(() => validatePlanTraceability(quantityIssue, quantityPlan)).toThrow(/cart_row_quantity/);
   quantityPlan.criteria[0].assertions = [
     { id: 'q1', type: 'text_present', expected: 'A', description: 'A visible' },
     { id: 'q2', type: 'text_present', expected: 'B', description: 'B visible' },
     { id: 'q3', type: 'text_count', expected: '1', expectedCount: 2, description: 'both quantities' },
+  ];
+  expect(() => validatePlanTraceability(quantityIssue, quantityPlan)).toThrow(/cart_row_quantity/);
+  quantityPlan.criteria[0].assertions = [
+    { id: 'q1', type: 'cart_row_quantity', productName: 'A', expected: '1', description: 'quantity in A row' },
+    { id: 'q2', type: 'cart_row_quantity', productName: 'B', expected: '1', description: 'quantity in B row' },
   ];
   expect(() => validatePlanTraceability(quantityIssue, quantityPlan)).not.toThrow();
   const weakened = structuredClone(valid);

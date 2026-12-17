@@ -17,13 +17,22 @@ export const normalizedIssueSchema = z.object({
   criteria: z.array(criterionSchema).min(1),
 });
 
+export const plannedAssertionTypes = [
+  'text_present', 'text_absent', 'text_count', 'accessible_name_prefix', 'url_path', 'cart_row_quantity',
+] as const;
+
 export const plannedAssertionSchema = z.object({
   id: z.string().min(1),
-  type: z.enum(['text_present', 'text_absent', 'text_count', 'accessible_name_prefix', 'url_path']),
+  type: z.enum(plannedAssertionTypes),
   expected: z.string().min(1),
   expectedCount: z.number().int().nonnegative().nullable().optional(),
+  productName: z.string().trim().min(1).nullable().optional(),
   description: z.string().min(1),
-});
+}).refine(
+  (assertion) => assertion.type !== 'cart_row_quantity'
+    || (Boolean(assertion.productName) && /^\d+$/.test(assertion.expected)),
+  'cart_row_quantity requires a productName and a whole-number quantity in expected.',
+);
 
 export const plannedCriterionSchema = z.object({
   criterionId: z.string().regex(/^AC-\d+$/),

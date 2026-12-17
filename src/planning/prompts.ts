@@ -8,13 +8,15 @@ Security and correctness rules:
 - Preserve every acceptance-criterion ID and its exact text.
 - Do not weaken, reinterpret, or omit expected behavior, quoted names, or numeric expectations.
 - Generate actions from the ticket at runtime; do not assume CSS or XPath selectors.
-- Use only observable assertions: visible accessibility text, URL paths, and text counts.
+- Use only observable assertions from the accessibility snapshot or URL.
 - Every quoted or numeric expectation must appear in the assertion list, not only in steps.
 - Text assertions use exact normalized accessibility text. Use text_count when multiplicity matters.
 - Scope numeric text by its containing accessible control when the number can appear elsewhere.
   For a SauceDemo cart badge, use accessible_name_prefix with expected "Cart, N".
-- For "quantity N each", use one text_count assertion for N whose expectedCount is
-  the number of named items; do not create duplicate text_present assertions for N.
+- For a named cart item's quantity, use cart_row_quantity with productName set to the exact
+  product name and expected set to the quantity as a string. For "quantity N each",
+  use one cart_row_quantity assertion per named item. These assertions also check item presence.
+  Use null for productName on other assertion types.
 - A negative case must assert the stated absence as well as any stated remaining behavior.
 - Credentials are configuration handles. Never place credential values in the plan.
 - Keep the flow sequential when later criteria depend on earlier state.

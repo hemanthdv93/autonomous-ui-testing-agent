@@ -3,6 +3,7 @@ import type { FunctionTool } from 'openai/resources/responses/responses';
 import type { AppConfig } from '../config';
 import {
   agentActionSchema,
+  plannedAssertionTypes,
   testPlanSchema,
   type AgentAction,
   type NormalizedIssue,
@@ -38,12 +39,13 @@ const PLAN_SCHEMA = {
             items: {
               type: 'object',
               additionalProperties: false,
-              required: ['id', 'type', 'expected', 'expectedCount', 'description'],
+              required: ['id', 'type', 'expected', 'expectedCount', 'productName', 'description'],
               properties: {
                 id: { type: 'string' },
-                type: { type: 'string', enum: ['text_present', 'text_absent', 'text_count', 'accessible_name_prefix', 'url_path'] },
+                type: { type: 'string', enum: plannedAssertionTypes },
                 expected: { type: 'string' },
                 expectedCount: { type: ['integer', 'null'], minimum: 0 },
+                productName: { type: ['string', 'null'] },
                 description: { type: 'string' },
               },
             },
@@ -159,7 +161,8 @@ function assertionCoversLiteral(criterionText: string, assertions: PlannedCriter
   const normalized = literal.toLocaleLowerCase();
   const numeric = Number(literal);
   if (!Number.isInteger(numeric)) {
-    return assertions.some((assertion) => assertion.expected.toLocaleLowerCase() === normalized);
+    return assertions.some((assertion) => assertion.expected.toLocaleLowerCase() === normalized
+      || (assertion.type === 'cart_row_quantity' && assertion.productName?.toLocaleLowerCase() === normalized));
   }
   const numericToken = new RegExp(`(^|\\D)${literal}(\\D|$)`);
   if (assertions.some((assertion) => numericToken.test(assertion.expected))) return true;
@@ -178,17 +181,19 @@ function validateScopedBadgeAssertions(criterionText: string, assertions: Planne
   }
 }
 
-function validateEachQuantityAssertions(criterionText: string, assertions: PlannedCriterion['assertions']): void {
-  const match = criterionText.match(/\bquantity\s+(\d+)\s+each\b/i);
+function validateCartQuantityAssertions(criterionText: string, assertions: PlannedCriterion['assertions']): void {
+  const match = criterionText.match(/\bquantity\s+(\d+)(\s+each\b)?/i);
   if (!match) return;
   const expectedQuantity = match[1];
-  const itemCount = [...criterionText.matchAll(/"([^"]+)"/g)].length;
-  if (itemCount < 2) return;
-  const covered = assertions.some((assertion) => assertion.type === 'text_count'
-    && assertion.expected === expectedQuantity
-    && assertion.expectedCount === itemCount);
-  if (!covered) {
-    throw new Error(`Quantity ${expectedQuantity} each must use one text_count assertion with expectedCount ${itemCount}.`);
+  const products = [...new Set([...criterionText.matchAll(/"([^"]+)"/g)].map((item) => item[1]))];
+  if (products.length !== 1 && !match[2]) return;
+  for (const product of products) {
+    const covered = assertions.some((assertion) => assertion.type === 'cart_row_quantity'
+      && assertion.productName?.toLocaleLowerCase() === product.toLocaleLowerCase()
+      && assertion.expected === expectedQuantity);
+    if (!covered) {
+      throw new Error(`Quantity ${expectedQuantity} for "${product}" must use a cart_row_quantity assertion.`);
+    }
   }
 }
 
@@ -213,7 +218,7 @@ export function validatePlanTraceability(issue: NormalizedIssue, plan: TestPlan)
       }
     }
     validateScopedBadgeAssertions(source.text, planned.assertions);
-    validateEachQuantityAssertions(source.text, planned.assertions);
+    validateCartQuantityAssertions(source.text, planned.assertions);
     for (const assertion of planned.assertions) {
       if (assertionIds.has(assertion.id)) throw new Error(`Duplicate assertion ID: ${assertion.id}`);
       assertionIds.add(assertion.id);
