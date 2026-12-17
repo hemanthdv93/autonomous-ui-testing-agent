@@ -7,7 +7,7 @@
 - Reset: every run uses a unique in-memory Playwright CLI session and closes it afterward
 - Test data: public demo-account values supplied through local environment variables
 
-The ticket determines product names, quantities, negative behavior, and expected observations. The implementation contains only generic interactions and assertion types.
+The ticket determines product names, quantities, negative behavior, and expected observations.
 
 ## RFQA fixture mapping
 
@@ -26,6 +26,15 @@ The ticket determines product names, quantities, negative behavior, and expected
 | Non-RFQA fixture | Open issue with `status:in-progress` | `SKIPPED_NOT_RFQA`; no model or browser launch |
 | Closed issue | Closed issue even if labeled RFQA | `SKIPPED_NOT_RFQA` |
 | Invalid issue | Missing application key or AC IDs | Ingestion error; no model or browser launch |
+
+## Popup recovery scenarios
+
+| Scenario | Setup | Expected outcome |
+|---|---|---|
+| Known Cart help dialog | The inventory page shows one `Cart help` dialog with a unique enabled `Dismiss cart help` button. | The runner logs the dismissal, opens the cart using a fresh observation, and verifies the bike light quantity. |
+| Unrecognized confirmation | The inventory page shows a `Confirm purchase` alert dialog. | The runner reports `BLOCKED` and captures the dialog. The confirmation is left untouched. |
+
+`tests/popup-recovery.spec.ts` exercises both scenarios using Chromium snapshots and clicks on controlled test pages. The test supplies model responses locally. Run it with `npm.cmd test -- tests/popup-recovery.spec.ts`.
 
 ## Deliberate failure
 

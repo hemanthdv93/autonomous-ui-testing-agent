@@ -65,6 +65,12 @@ Playwright generates accessibility snapshots with short refs such as `e12`. The 
 
 The browser adapter compares every observed URL with the configured origin. Cross-origin navigation blocks the run.
 
+### Popup recovery
+
+The runner inspects accessibility snapshots for dialogs before requesting a model action and during assertion sampling. On `/inventory.html`, it will dismiss a single dialog named `Cart help` if it contains exactly one enabled `Dismiss cart help` button with a Playwright ref. The runner clicks that ref directly, logs the dismissal in `actions.jsonl`, and takes a fresh snapshot before continuing. The dismissal counts toward the action limits and is attempted once per criterion.
+
+An unrecognized dialog, multiple dialogs, or an ambiguous dismissal button blocks the criterion and saves the blocking observation. If `Cart help` appears during assertion sampling, the runner interrupts the checks and returns to the action loop. If the dialog remains or returns after dismissal, the criterion is `BLOCKED`.
+
 ## Secrets
 
 The model requests `DEMO_USERNAME` or `DEMO_PASSWORD` through `fill_config`; it never receives the value. Code permits each handle once, only on the configured login path, and only for the matching semantically named Username or Password textbox. Exact configured values are removed from all stored text. Screenshots are captured at criterion boundaries, normally after login rather than while credentials are visible.

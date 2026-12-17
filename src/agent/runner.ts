@@ -11,6 +11,7 @@ import { isReadyForQa } from '../ingestion/issue-parser';
 import { OpenAIOrchestrator } from '../planning/openai-orchestrator';
 import { PlaywrightCliBrowser, type BrowserObservation } from '../browser/playwright-cli';
 import { assertCredentialFillAllowed, type CredentialConfigKey } from '../browser/credential-policy';
+import { inspectPopup } from '../browser/popup-policy';
 import { waitForStableAssertions } from '../verdict/stability';
 
 export interface RunOptions {
@@ -249,6 +250,7 @@ export async function executeRun(
       const seen = new Set<string>();
       let result: CriterionResult | undefined;
       let lastAction: string | undefined;
+      let dismissedPopup = false;
 
       for (let localActions = 0; localActions < config.maxActionsPerCriterion; localActions += 1) {
         if (Date.now() > deadline) {
@@ -266,6 +268,32 @@ export async function executeRun(
         } catch (error) {
           result = blockedResult(criterion, `Browser observation failed: ${error instanceof Error ? error.message : String(error)}`, lastAction);
           break;
+        }
+
+        const popup = inspectPopup(observation.snapshot, observation.currentUrl);
+        if (popup.kind === 'blocked' || (popup.kind === 'dismiss' && dismissedPopup)) {
+          const reason = popup.kind === 'blocked'
+            ? popup.reason
+            : 'The Cart help dialog was still present or reappeared after dismissal.';
+          await writer.log(criterion.criterionId, reason);
+          const evidence = await captureCriterionEvidence(writer, browser, config, criterion.criterionId, totalActions, observation);
+          result = { ...blockedResult(criterion, reason, lastAction), evidence };
+          break;
+        }
+        if (popup.kind === 'dismiss') {
+          totalActions += 1;
+          lastAction = `click:${popup.ref}`;
+          try {
+            await browser.click(popup.ref, observation);
+          } catch (error) {
+            result = blockedResult(criterion, `Cart help dismissal failed: ${error instanceof Error ? error.message : String(error)}`, lastAction);
+            break;
+          }
+          dismissedPopup = true;
+          const note = 'Dismissed the known Cart help dialog.';
+          history.push(note);
+          await writer.log(criterion.criterionId, note, { targetRef: popup.ref });
+          continue;
         }
 
         let action: AgentAction;
@@ -315,22 +343,36 @@ export async function executeRun(
           }
 
           let stable;
+          let dialogObservation: BrowserObservation | undefined;
+          let dialogBlocker: string | undefined;
           try {
             stable = await waitForStableAssertions(
               criterion.assertions,
               observation,
-              () => browser.snapshot(),
+              async () => {
+                const next = await browser.snapshot();
+                const popupDuringCheck = inspectPopup(next.snapshot, next.currentUrl);
+                if (popupDuringCheck.kind !== 'none') {
+                  dialogObservation = next;
+                  if (popupDuringCheck.kind === 'blocked') dialogBlocker = popupDuringCheck.reason;
+                  throw new Error('A dialog interrupted assertion sampling.');
+                }
+                return next;
+              },
               {
                 timeoutMs: Math.min(config.assertionTimeoutMs, Math.max(0, deadline - Date.now())),
                 pollMs: config.assertionPollMs,
               },
             );
           } catch (error) {
-            const evidence = await captureCriterionEvidence(writer, browser, config, criterion.criterionId, totalActions, observation);
+            if (dialogObservation && !dialogBlocker) continue;
+            const evidence = await captureCriterionEvidence(
+              writer, browser, config, criterion.criterionId, totalActions, dialogObservation ?? observation,
+            );
             result = {
               ...blockedResult(
                 criterion,
-                `Assertion observation failed: ${error instanceof Error ? error.message : String(error)}`,
+                dialogBlocker ?? `Assertion observation failed: ${error instanceof Error ? error.message : String(error)}`,
                 lastAction,
               ),
               evidence,
